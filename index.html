@@ -1,0 +1,1743 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЦРК · кликабельный прототип</title>
+<style>
+/* ============================================================
+   ЦРК · кликабельный прототип — дизайн-система (self-contained)
+   ============================================================ */
+:root{
+  --brand:#2B73BB;
+  --brand-dark:#245F97;
+  --brand-deep:#1D5180;
+  --brand-soft:#EAF1F9;
+  --brand-soft-2:#DCE9F5;
+  --bg:#F5F6FA;
+  --surface:#FFFFFF;
+  --text:#17233B;
+  --text-2:#5A6573;
+  --muted:#8A93A2;
+  --line:#E3E7EE;
+  --line-strong:#D0D6DF;
+  --ok:#1E8A5A;
+  --ok-soft:#E7F4EC;
+  --err:#B3372F;
+  --err-soft:#FCEBE9;
+  --warn-soft:#FFF4E0;
+  --radius:18px;
+  --shadow-sm:0 1px 2px rgba(23,35,59,.05),0 6px 16px rgba(23,35,59,.05);
+  --shadow-md:0 2px 4px rgba(23,35,59,.05),0 14px 34px rgba(23,35,59,.10);
+  --font:"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.4;
+  color:var(--text);
+  background:
+    radial-gradient(900px 500px at 12% 8%, rgba(43,115,187,.10), transparent 60%),
+    radial-gradient(700px 500px at 92% 92%, rgba(43,115,187,.07), transparent 60%),
+    #E9ECF1;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+
+/* ---------- общий лейаут прототипа ---------- */
+.proto-layout{
+  display:flex;
+  gap:34px;
+  align-items:flex-start;
+  justify-content:center;
+  padding:34px 28px 48px;
+  min-height:100%;
+}
+.proto-panel{
+  width:318px;
+  flex:0 0 auto;
+  background:var(--surface);
+  border-radius:20px;
+  box-shadow:var(--shadow-md);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  position:sticky;
+  top:24px;
+  max-height:calc(100vh - 48px);
+}
+.proto-panel h2{
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:-.2px;
+  line-height:1.3;
+  text-wrap:balance;
+}
+.proto-panel h3{
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+  margin:0 0 8px;
+  font-weight:700;
+}
+.proto-screens{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  max-height:250px;
+  overflow:auto;
+  padding:0 10px 2px 0;
+  scrollbar-width:thin;
+  scrollbar-color:#C9CFD8 transparent;
+}
+.proto-screens::-webkit-scrollbar{width:6px}
+.proto-screens::-webkit-scrollbar-track{background:transparent}
+.proto-screens::-webkit-scrollbar-thumb{background:#C9CFD8;border-radius:999px}
+.proto-screens::-webkit-scrollbar-thumb:hover{background:#A9B2C0}
+.proto-screens button{
+  appearance:none;
+  border:0;
+  background:transparent;
+  text-align:left;
+  padding:7px 9px;
+  border-radius:8px;
+  font-size:12px;
+  line-height:1.3;
+  color:var(--text-2);
+  white-space:normal;
+}
+.proto-screens button:hover{background:#F2F4F8;color:var(--text)}
+.proto-screens button.is-current{background:var(--brand-soft);color:var(--brand-deep);font-weight:600}
+.proto-log{
+  margin:0;
+  background:#111826;
+  color:#D7E3F4;
+  border-radius:12px;
+  padding:10px 12px;
+  font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  white-space:pre-wrap;
+  word-break:break-word;
+  max-height:190px;
+  overflow:auto;
+  flex:0 0 auto;
+}
+.proto-actions{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.proto-actions button{
+  appearance:none;
+  border:1px solid var(--line-strong);
+  background:#fff;
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--text);
+  text-align:left;
+}
+.proto-actions button:hover{background:#F7F8FB;border-color:#B9C1CE}
+#proto-net.is-off{background:var(--err-soft);border-color:#E7B8B2;color:var(--err)}
+
+/* ---------- телефон ---------- */
+.ac-device{
+  position:relative;
+  flex:0 0 auto;
+  width:400px;
+  height:844px;
+  padding:10px;
+  border-radius:54px;
+  background:linear-gradient(160deg,#2A2F38,#0E1116 60%);
+  box-shadow:
+    0 40px 80px rgba(15,23,42,.35),
+    0 4px 14px rgba(15,23,42,.25),
+    inset 0 0 0 1px rgba(255,255,255,.08);
+  overflow:hidden;
+}
+.ac-screen{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  border-radius:44px;
+  overflow:hidden;
+  padding-top:30px;
+}
+.ac-statusbar{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:30px;
+  z-index:110;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 26px;
+  background:var(--brand);
+  color:#fff;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.2px;
+}
+.ac-statusbar__icons{display:flex;align-items:center;gap:6px}
+.ac-statusbar .ac-icon{font-size:15px;width:15px;height:15px}
+
+/* ---------- общие элементы экрана ---------- */
+.ac-topbar{
+  flex:0 0 56px;
+  height:56px;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:0 10px 0 8px;
+  background:var(--brand);
+  color:#fff;
+  position:relative;
+  z-index:20;
+}
+.ac-topbar__title{
+  flex:1;
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:-.2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  padding-right:8px;
+}
+.ac-topbar__title--sm{font-size:16px}
+.ac-icon-btn{
+  position:relative;
+  flex:0 0 auto;
+  width:40px;height:40px;
+  display:inline-grid;
+  place-items:center;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:inherit;
+  -webkit-tap-highlight-color:transparent;
+}
+.ac-icon-btn:hover{background:rgba(255,255,255,.12)}
+.ac-icon-btn--primary{background:var(--brand);color:#fff}
+.ac-icon-btn--tonal{background:var(--brand-soft);color:var(--brand)}
+.ac-icon-btn__bg{position:absolute;inset:0;border-radius:12px;background:var(--brand-soft)}
+.ac-icon-btn--tonal .ac-icon-btn__bg{background:transparent}
+.ac-icon-btn--tonal:hover{background:var(--brand-soft)}
+.ac-icon-btn .ac-icon{width:22px;height:22px;font-size:22px}
+.ac-content{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:16px 16px 120px;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+.ac-content::-webkit-scrollbar{display:none}
+.ac-content:has(.ac-sticky-bottom){padding-bottom:200px}
+.ac-content__pad{display:flex;flex-direction:column}
+.ac-stack{display:flex;flex-direction:column}
+.ac-stack--1{gap:4px}.ac-stack--2{gap:12px}.ac-stack--3{gap:16px}.ac-stack--4{gap:20px}
+.ac-row{display:flex;align-items:center;gap:10px}
+.ac-row--between{justify-content:space-between}
+.ac-row--end{justify-content:flex-end}
+.ac-section-title{
+  font-size:19px;
+  line-height:1.25;
+  font-weight:700;
+  letter-spacing:-.3px;
+  color:var(--text);
+  margin:2px 0 0;
+}
+.ac-section-caption{
+  font-size:12.5px;
+  color:var(--text-2);
+  line-height:1.35;
+}
+.ac-section-label{
+  font-size:13px;
+  font-weight:700;
+  color:var(--text);
+  margin:0;
+}
+.ac-card__subtitle{font-size:13px;line-height:1.4;color:var(--text-2)}
+.ac-card__text{font-size:14px;line-height:1.5;color:var(--text-2)}
+.ac-card__heading{font-size:16px;font-weight:700;letter-spacing:-.2px;line-height:1.3}
+.ac-note{
+  display:flex;gap:10px;align-items:flex-start;
+  font-size:12.5px;line-height:1.45;color:var(--text-2);
+  background:#F2F4F8;border-radius:12px;padding:10px 12px;
+}
+.ac-note .ac-icon{flex:0 0 auto;margin-top:1px;color:var(--brand)}
+.ac-banner{
+  display:flex;gap:10px;align-items:flex-start;
+  background:#F1F4F9;border-radius:14px;padding:12px 14px;
+  font-size:13px;line-height:1.45;color:var(--text-2);
+}
+.ac-banner > .ac-icon{flex:0 0 auto;margin-top:1px;color:var(--brand)}
+.ac-banner > div{flex:1;min-width:0}
+.ac-banner__title{font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:2px}
+.ac-banner__text{font-size:12.5px;line-height:1.45;color:var(--text-2)}
+.ac-banner--error{background:var(--err-soft)}
+.ac-banner--error > .ac-icon{color:var(--err)}
+.ac-banner--error .ac-banner__title{color:var(--err)}
+.ac-banner--error .ac-banner__text{color:#7E2B26}
+.ac-link{
+  appearance:none;border:0;background:none;padding:0;
+  color:var(--brand);font-size:13px;font-weight:700;
+  text-decoration:none;align-self:flex-start;margin-top:2px;
+}
+.ac-link:hover{text-decoration:underline}
+.ac-sticky-bottom{
+  position:absolute;
+  left:0;right:0;bottom:64px;
+  z-index:30;
+  background:linear-gradient(to bottom,rgba(245,246,250,0) 0%,rgba(245,246,250,.96) 22%,#F5F6FA 100%);
+  padding:18px 16px 14px;
+}
+.ac-sticky-bottom .ac-btn:last-child{width:100%}
+.ac-gesture{
+  position:absolute;
+  left:50%;bottom:6px;
+  width:128px;height:4px;
+  transform:translateX(-50%);
+  background:rgba(10,14,20,.75);
+  border-radius:999px;
+  z-index:90;
+}
+
+/* ---------- нижняя навигация ---------- */
+.ac-navbar{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:64px;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  z-index:40;
+  padding-bottom:20px;
+}
+.ac-navbar__item{
+  appearance:none;border:0;background:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+  color:#626C7C;font-size:10.5px;font-weight:600;
+  padding:6px 2px 0;
+  border-radius:12px;
+}
+.ac-navbar__indicator{
+  display:grid;place-items:center;
+  width:48px;height:26px;
+  border-radius:999px;
+}
+.ac-navbar__indicator .ac-icon{width:22px;height:22px;font-size:22px}
+.ac-navbar__item.is-active{color:var(--brand)}
+.ac-navbar__item.is-active .ac-navbar__indicator{background:var(--brand-soft)}
+
+/* ---------- боковое меню ---------- */
+.ac-drawer-scrim{
+  position:absolute;inset:0;
+  background:rgba(15,23,42,.42);
+  z-index:90;
+  display:none;
+}
+.is-drawer-open .ac-drawer-scrim{display:block}
+.ac-drawer{
+  position:absolute;
+  top:0;bottom:0;left:0;
+  width:292px;
+  background:var(--surface);
+  z-index:100;
+  box-shadow:18px 0 40px rgba(15,23,42,.18);
+  display:flex;flex-direction:column;
+  transform:translateX(-102%);
+  transition:transform .24s cubic-bezier(.2,.8,.2,1);
+}
+.is-drawer-open .ac-drawer{transform:none}
+.ac-drawer__header{
+  display:flex;align-items:center;gap:10px;
+  padding:20px 18px 16px;
+  border-bottom:1px solid var(--line);
+}
+.ac-drawer__org{font-size:14.5px;font-weight:700;line-height:1.2}
+.ac-drawer__org small{display:block;font-size:10.5px;color:var(--muted);font-weight:500;margin-top:1px}
+.ac-drawer__list{padding:10px;overflow-y:auto;flex:1}
+.ac-drawer__item{
+  appearance:none;border:0;background:none;
+  width:100%;display:flex;align-items:center;gap:12px;
+  text-align:left;
+  padding:11px 10px;border-radius:12px;
+  font-size:13.5px;font-weight:500;color:var(--text);
+}
+.ac-drawer__item:hover{background:#F2F4F8}
+.ac-drawer__item .ac-icon{color:var(--brand);width:20px;height:20px;font-size:20px;flex:0 0 auto}
+.ac-drawer__item .ac-tag{margin-left:auto}
+.ac-drawer__divider{height:1px;background:var(--line);margin:8px 6px}
+.ac-drawer__footer{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px 16px;
+  border-top:1px solid var(--line);
+  background:#fff;
+}
+.ac-drawer__footer .ac-avatar{width:36px;height:36px;font-size:12px}
+.ac-drawer__user{min-width:0;flex:1}
+.ac-drawer__user b{display:block;font-size:13px;line-height:1.25;font-weight:700}
+.ac-drawer__user small{display:block;font-size:11px;color:var(--muted);line-height:1.3;margin-top:1px}
+
+/* ---------- карточки ---------- */
+.ac-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:16px;
+  box-shadow:var(--shadow-sm);
+  border:1px solid rgba(227,231,238,.7);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.ac-card > .ac-btn{margin-top:4px}
+.ac-hero-card{
+  position:relative;
+  background:linear-gradient(152deg,#3584C6 0%,#2B73BB 48%,#24629C 100%);
+  color:#fff;
+  border-radius:20px;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-shadow:0 14px 30px rgba(43,115,187,.24);
+  overflow:hidden;
+}
+.ac-hero-card > *{position:relative;z-index:1}
+.ac-hero-card__title{font-size:18px;line-height:1.28;font-weight:700;letter-spacing:-.2px}
+.ac-hero-card > div:not(.ac-tag){font-size:13px;line-height:1.45;color:rgba(255,255,255,.92)}
+.ac-hero-card .ac-btn{margin-top:4px}
+.ac-action-card{
+  appearance:none;border:1px solid var(--line);
+  background:#fff;border-radius:16px;
+  padding:14px;
+  display:flex;align-items:center;gap:12px;
+  text-align:left;box-shadow:var(--shadow-sm);
+}
+.ac-action-card:hover{border-color:#BCCCDC;background:#FCFDFF}
+.ac-row-card{
+  appearance:none;border:1px solid var(--line);
+  background:#fff;border-radius:16px;
+  padding:14px 14px 14px 14px;
+  display:flex;align-items:center;gap:12px;
+  text-align:left;width:100%;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .15s,box-shadow .15s,transform .15s;
+}
+.ac-row-card:hover{border-color:#BCCCDC;box-shadow:0 6px 18px rgba(23,35,59,.08)}
+.ac-row-card:active{transform:.995}
+.ac-row-card__body{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.35}
+.ac-row-card__meta{display:block;font-size:12.5px;font-weight:400;color:var(--text-2);margin-top:3px;line-height:1.4}
+.ac-chevron{
+  flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+  background:#F1F3F7;display:grid;place-items:center;color:var(--text-2);
+}
+.ac-chevron .ac-icon{width:18px;height:18px;font-size:18px}
+
+/* ---------- иконки и кружки ---------- */
+.ac-icon{
+  width:22px;height:22px;
+  display:inline-grid;place-items:center;
+  flex:0 0 auto;
+  color:inherit;
+}
+.ac-icon svg{width:22px;height:22px;display:block}
+.ac-icon--18{width:18px;height:18px}
+.ac-icon--18 svg{width:18px;height:18px}
+.ac-icon--filled{color:var(--brand)}
+.ac-icon--filled svg{width:20px;height:20px}
+.ac-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--brand-soft);color:var(--brand-deep);
+  display:grid;place-items:center;
+  font-size:13px;font-weight:700;
+  flex:0 0 auto;
+  letter-spacing:.3px;
+}
+.ac-person{display:flex;align-items:center;gap:12px}
+.ac-person__body{min-width:0;flex:1}
+.ac-person__overline{font-size:12px;color:var(--text-2);line-height:1.3}
+.ac-person__name{font-size:15px;font-weight:700;line-height:1.3}
+.ac-person .ac-avatar{width:44px;height:44px;font-size:14px;background:var(--brand-soft);color:var(--brand-deep)}
+.ac-kv{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:10px 0;border-bottom:1px dashed var(--line);
+  font-size:13px;
+}
+.ac-kv:last-of-type{border-bottom:0}
+.ac-kv__label{color:var(--text-2);flex:0 0 auto}
+.ac-kv__value{font-weight:600;text-align:right}
+
+/* ---------- теги ---------- */
+.ac-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  height:22px;padding:0 8px;border-radius:999px;
+  font-size:11px;font-weight:700;line-height:1;
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+.ac-tag .ac-icon{width:12px;height:12px;font-size:12px}
+.ac-tag--brand{background:var(--brand);color:#fff}
+.ac-tag--success{background:var(--ok-soft);color:var(--ok)}
+.ac-tag--info{background:var(--brand-soft);color:var(--brand-deep)}
+.ac-tag--neutral{background:#EDEFF3;color:var(--text-2)}
+.ac-tag--on-media{background:#fff;color:var(--brand-deep);height:24px;padding:0 10px;font-size:11.5px}
+.ac-tag--on-media .ac-icon{color:var(--brand)}
+
+/* ---------- кнопки ---------- */
+.ac-btn{
+  appearance:none;border:1px solid transparent;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:0 22px;border-radius:999px;
+  font-size:15px;font-weight:700;line-height:1.1;
+  letter-spacing:.1px;
+  transition:background .15s,border-color .15s,color .15s,transform .08s,box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.ac-btn:active{transform:.99}
+.ac-btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.ac-btn--filled:disabled,.ac-btn--on-brand:disabled{
+  background:#E4E8EE;color:#7F8998;box-shadow:none;opacity:1;
+}
+.ac-btn--filled:disabled .ac-icon,.ac-btn--on-brand:disabled .ac-icon{color:inherit}
+.ac-btn .ac-icon{width:20px;height:20px;font-size:20px}
+.ac-btn--filled{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(43,115,187,.18)}
+.ac-btn--filled:hover:not(:disabled){background:var(--brand-dark)}
+.ac-btn--on-brand{background:#fff;color:var(--brand);box-shadow:0 6px 16px rgba(16,36,60,.16)}
+.ac-btn--on-brand:hover{background:#F2F7FC}
+.ac-btn--outlined{background:#fff;color:var(--text);border-color:var(--line-strong)}
+.ac-btn--outlined:hover:not(:disabled){border-color:var(--brand);color:var(--brand-deep);background:#FAFCFE}
+.ac-btn--text{background:transparent;color:var(--brand);padding:0 10px;min-height:40px}
+.ac-btn--tonal{background:var(--brand-soft);color:var(--brand-deep)}
+.ac-btn--tonal:hover{background:#DCE9F5}
+.ac-btn--sm{min-height:36px;padding:0 14px;font-size:13px;border-radius:999px}
+.ac-btn--sm .ac-icon{width:17px;height:17px;font-size:17px}
+.ac-btn--lg{min-height:52px;font-size:16px;padding:0 26px}
+.ac-btn--block{width:100%}
+.ac-btn.is-loading{position:relative;color:transparent;pointer-events:none}
+.ac-btn.is-loading::after{
+  content:"";position:absolute;width:20px;height:20px;border-radius:50%;
+  border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;
+  animation:ac-spin .7s linear infinite;
+}
+.ac-btn--outlined.is-loading::after{border-color:rgba(23,35,59,.25);border-top-color:var(--text)}
+@keyframes ac-spin{to{transform:rotate(360deg)}}
+
+/* ---------- поля ---------- */
+.ac-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ac-field__box{
+  position:relative;
+  display:flex;align-items:center;gap:8px;
+  background:#fff;border:1.5px solid var(--line-strong);
+  border-radius:12px;
+  min-height:48px;
+  padding:0 14px;
+  transition:border-color .15s,box-shadow .15s;
+}
+.ac-field__box:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(43,115,187,.13)}
+.ac-field.is-disabled .ac-field__box{background:#F4F6FA;border-color:var(--line)}
+.ac-field__box.is-invalid{border-color:var(--err);box-shadow:0 0 0 3px rgba(179,55,47,.10)}
+.ac-field__input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;
+  font-size:14.5px;padding:13px 0;
+  font-family:inherit;
+}
+.ac-field__input::placeholder{color:#9AA2AF}
+.ac-field__input[readonly]{color:var(--text-2)}
+select.ac-field__input{
+  appearance:none;-webkit-appearance:none;
+  background:transparent;
+  padding-right:4px;
+  font-weight:500;
+}
+textarea.ac-field__input{
+  resize:vertical;min-height:96px;line-height:1.45;
+  padding:13px 0;
+}
+.ac-field__trailing{color:var(--text-2);font-size:20px;display:inline-grid;place-items:center}
+.ac-field__support{font-size:12px;line-height:1.4;color:var(--text-2)}
+.ac-field__error{font-size:12px;line-height:1.35;color:var(--err);font-weight:600}
+
+/* ---------- кнопки-опции ---------- */
+.ac-option-group{display:flex;flex-direction:column;gap:8px}
+.ac-option{
+  appearance:none;
+  width:100%;
+  display:flex;align-items:flex-start;gap:12px;
+  text-align:left;
+  background:#fff;
+  border:1.5px solid var(--line-strong);
+  border-radius:14px;
+  padding:14px 16px;
+  min-height:52px;
+  transition:border-color .14s,background .14s,box-shadow .14s;
+}
+.ac-option:hover{border-color:#B7C6D8;background:#FCFDFE}
+.ac-option.is-selected{
+  border-color:var(--brand);
+  background:#F3F9FE;
+  box-shadow:inset 0 0 0 1px var(--brand);
+}
+.ac-option__body{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.35;color:var(--text)}
+.ac-option__text{display:block;font-size:12.5px;font-weight:400;color:var(--text-2);margin-top:2px}
+.ac-option--multi{align-items:flex-start}
+.ac-radio{
+  flex:0 0 auto;
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid #9AA2AF;
+  background:#fff;
+  display:grid;place-items:center;
+  margin-top:1px;
+  transition:border-color .14s,background .14s;
+}
+.ac-radio--solid{border-color:#9AA2AF}
+.ac-option.is-selected .ac-radio{border-color:var(--brand);background:var(--brand)}
+.ac-option.is-selected .ac-radio::after{
+  content:"";width:8px;height:8px;border-radius:50%;background:#fff;
+}
+.ac-checkbox{
+  flex:0 0 auto;
+  width:22px;height:22px;border-radius:7px;
+  border:2px solid #9AA2AF;background:#fff;
+  display:grid;place-items:center;
+  margin-top:1px;
+  transition:background .14s,border-color .14s;
+}
+.ac-checkbox::after{
+  content:"";width:10px;height:6px;
+  border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;
+  transform:rotate(-45deg) scale(.4);
+  opacity:0;transition:opacity .12s,transform .12s;
+  margin-top:-2px;
+}
+.ac-option.is-selected .ac-checkbox{background:var(--brand);border-color:var(--brand)}
+.ac-option.is-selected .ac-checkbox::after{opacity:1;transform:rotate(-45deg) scale(1)}
+
+/* ---------- плитки направлений ---------- */
+.ac-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.ac-tile{
+  position:relative;
+  appearance:none;border:0;
+  background:var(--brand);color:#fff;
+  border-radius:14px;
+  padding:12px 12px 12px 14px;
+  min-height:86px;
+  text-align:left;
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  font-size:12.5px;font-weight:600;line-height:1.3;
+  transition:transform .12s,background .14s,box-shadow .14s;
+}
+.ac-tile:hover{background:var(--brand-dark)}
+.ac-tile .ac-radio{
+  position:absolute;top:10px;right:10px;
+  border-color:rgba(255,255,255,.85);background:transparent;
+}
+.ac-tile .ac-radio--solid{border-color:rgba(255,255,255,.85)}
+.ac-tile.is-selected{background:#fff;color:var(--brand-deep);box-shadow:0 0 0 2px var(--brand)}
+.ac-tile.is-selected .ac-radio{background:var(--brand);border-color:var(--brand)}
+.ac-tile__art{font-size:24px;width:24px;height:24px;color:rgba(255,255,255,.95)}
+.ac-tile.is-selected .ac-tile__art{color:var(--brand)}
+
+/* ---------- процент/прогресс ---------- */
+.ac-progress{width:100%;height:5px;border-radius:999px;background:#E2E6EC;overflow:hidden;flex:0 0 auto}
+.ac-progress__bar{height:100%;width:0;border-radius:999px;background:var(--brand);transition:width .25s ease}
+.ac-progress--on-brand{background:rgba(255,255,255,.28)}
+.ac-progress--on-brand .ac-progress__bar{background:#fff}
+
+/* ---------- степпер ---------- */
+.ac-stepper{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:0;
+  margin-top:6px;
+  padding-top:2px;
+}
+.ac-stepper__step{
+  position:relative;
+  text-align:center;
+  font-size:9.5px;
+  line-height:1.22;
+  color:#6B7484;
+  font-weight:600;
+  padding-top:26px;
+}
+.ac-stepper__step:not(:first-child)::before{
+  content:"";position:absolute;
+  top:11px;left:-50%;width:100%;height:2px;
+  background:#D5DAE2;
+}
+.ac-stepper__step.is-done::before{background:var(--brand)}
+.ac-stepper__step.is-current::before{background:var(--brand)}
+.ac-stepper__dot{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:22px;height:22px;border-radius:50%;
+  background:#fff;border:2px solid #B9C0CC;
+  display:grid;place-items:center;
+  color:#fff;
+  z-index:1;
+}
+.ac-stepper__dot .ac-icon{width:14px;height:14px;font-size:14px}
+.ac-stepper__step.is-done .ac-stepper__dot{background:var(--brand);border-color:var(--brand)}
+.ac-stepper__step.is-current .ac-stepper__dot{background:#fff;border-color:var(--brand);box-shadow:0 0 0 4px rgba(43,115,187,.14)}
+.ac-stepper__step.is-current{color:var(--brand-deep)}
+.ac-stepper__meta{display:block;font-size:9.5px;font-weight:600;color:var(--text-2);margin-top:2px}
+
+/* ---------- аккордеон ---------- */
+.ac-accordion{
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:2px 14px;box-shadow:var(--shadow-sm);
+}
+.ac-accordion__head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 0;
+  font-size:14px;font-weight:700;
+  cursor:pointer;list-style:none;
+}
+.ac-accordion__head::-webkit-details-marker{display:none}
+.ac-accordion__head .ac-icon{color:var(--text-2);transition:transform .2s}
+.ac-accordion[open] .ac-accordion__head .ac-icon{transform:rotate(180deg)}
+.ac-accordion__body{
+  padding:0 0 14px;
+  font-size:13px;line-height:1.5;color:var(--text-2);
+  border-top:1px solid var(--line);
+  padding-top:12px;
+}
+
+/* ---------- чипы ---------- */
+.ac-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ac-chip{
+  appearance:none;border:1px solid var(--line-strong);background:#fff;
+  border-radius:999px;min-height:36px;padding:0 13px;
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12.5px;font-weight:600;color:var(--text-2);
+}
+.ac-chip .ac-icon{width:16px;height:16px;font-size:16px}
+.ac-chip:hover{border-color:#B7C6D8;color:var(--text)}
+.ac-chip.is-selected{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ---------- вкладки ---------- */
+.ac-tabs{
+  display:flex;gap:4px;background:#EBEDF3;border-radius:14px;padding:4px;flex:0 0 auto;
+}
+.ac-tabs__tab{
+  appearance:none;border:0;background:transparent;flex:1;
+  min-height:36px;border-radius:10px;
+  font-size:12.5px;font-weight:700;color:var(--text-2);
+}
+.ac-tabs__tab.is-active{background:#fff;color:var(--text);box-shadow:var(--shadow-sm)}
+
+/* ---------- календарь ---------- */
+.ac-cal__head{display:flex;align-items:center;justify-content:space-between;padding:4px 0 10px}
+.ac-cal__month{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.ac-cal__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.ac-cal__dow{text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);padding:0 0 6px}
+.ac-cal__day{
+  aspect-ratio:1/1;display:grid;place-items:center;
+  border:0;background:none;border-radius:50%;
+  font-size:12.5px;font-weight:600;color:var(--text);
+  position:relative;
+}
+.ac-cal__day:hover{background:#F1F4F9}
+.ac-cal__day.is-other{color:#B7BDC7}
+.ac-cal__day.is-today .ac-cal__num{background:var(--brand);color:#fff}
+.ac-cal__num{
+  width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;
+}
+.ac-cal__day.is-visited .ac-cal__num{background:var(--brand-soft);color:var(--brand-deep)}
+.ac-cal__day.is-visited.is-today .ac-cal__num{background:var(--brand);color:#fff}
+.ac-cal__day.is-today{outline:2px solid var(--brand);outline-offset:1px}
+.ac-cal__day.is-selected{outline:2px solid var(--brand-deep);outline-offset:1px;background:#EAF1F9}
+
+/* ---------- курсы / записи ---------- */
+.ac-course-card{
+  display:flex;gap:12px;align-items:flex-start;
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:12px;box-shadow:var(--shadow-sm);
+  text-align:left;
+}
+.ac-course-card--row{width:100%}
+.ac-course-card:hover{border-color:#BCCCDC}
+.ac-cover{
+  width:52px;height:52px;border-radius:12px;flex:0 0 auto;
+  background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center;
+}
+.ac-cover .ac-icon{width:24px;height:24px;font-size:24px}
+.ac-course-card__body{min-width:0;display:flex;flex-direction:column;gap:3px}
+.ac-course-card__title{font-size:13.5px;font-weight:700;line-height:1.35}
+.ac-course-card__meta{font-size:12px;color:var(--text-2)}
+
+/* ---------- диалоги ---------- */
+.ac-dialog-scrim{
+  position:absolute;inset:0;z-index:200;
+  background:rgba(15,23,42,.5);
+  display:none;align-items:center;justify-content:center;
+  padding:24px;
+}
+.ac-dialog-scrim.is-open{display:flex}
+.ac-dialog{
+  background:#fff;border-radius:26px;
+  width:100%;max-width:340px;
+  padding:24px 22px 18px;
+  box-shadow:0 24px 60px rgba(15,23,42,.3);
+  animation:ac-pop .18s ease-out;
+}
+.ac-dialog__title{font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-.2px}
+.ac-dialog__text{font-size:13.5px;line-height:1.45;color:var(--text-2);margin-top:8px}
+.ac-dialog__actions{display:flex;flex-direction:column;gap:6px;margin-top:18px}
+.ac-dialog__actions .ac-btn{width:100%}
+
+/* ---------- шторка ---------- */
+.ac-sheet-scrim{
+  position:absolute;inset:0;z-index:220;
+  background:rgba(15,23,42,.45);
+  display:none;
+  align-items:flex-end;
+}
+.ac-sheet-scrim.is-open{display:flex}
+.ac-sheet{
+  width:100%;
+  background:#fff;
+  border-radius:28px 28px 0 0;
+  padding:10px 22px 30px;
+  max-height:86%;
+  overflow-y:auto;
+  box-shadow:0 -18px 50px rgba(15,23,42,.22);
+  animation:ac-sheetup .24s cubic-bezier(.2,.9,.25,1);
+}
+.ac-sheet__handle{
+  display:block;width:40px;height:4px;border-radius:999px;background:#D9DDE5;margin:0 auto 18px;
+}
+.ac-sheet__title{font-size:19px;font-weight:700;line-height:1.25;margin:14px 0 8px;padding-right:24px}
+.ac-sheet__text{font-size:13.5px;line-height:1.5;color:var(--text-2)}
+.ac-sheet__actions{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.ac-sheet__actions .ac-btn{width:100%}
+
+/* ---------- заголовки форм и списки ---------- */
+.ac-form-header{margin:2px 0 0}
+.ac-form-header__title{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.3px;color:var(--text)}
+.ac-content-list{display:flex;flex-direction:column}
+.ac-content-item{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ac-content-item:last-child{border-bottom:0}
+.ac-content-item__text{font-size:14px;line-height:1.45;color:var(--text-2);padding-top:1px}
+.ac-content-item .ac-icon-circle{margin-top:1px}
+
+/* ---------- кружки с иконками ---------- */
+.ac-icon-circle{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center;flex:0 0 auto;
+  font-size:18px;font-weight:700;
+}
+.ac-icon-circle .ac-icon{width:20px;height:20px;font-size:20px}
+.ac-icon-circle--primary{background:var(--brand-soft);color:var(--brand-deep)}
+.ac-icon-circle--doc{background:var(--ok-soft);color:var(--ok)}
+.ac-icon-circle--locked{background:#EDEFF3;color:var(--muted)}
+
+/* ---------- вкладки: подписи ---------- */
+.ac-tabs__label{display:block}
+
+/* ---------- прочее ---------- */
+.ac-option__title{display:block}
+.ac-row-card__title{display:block}
+.ac-field__input.is-placeholder{color:#9AA2AF}
+.ac-cal__day.is-start .ac-cal__num,.ac-cal__day.is-end .ac-cal__num{border-radius:999px}
+.ac-state{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:10px;padding:26px 10px 18px;
+}
+.ac-state > .ac-icon:first-child{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center;
+}
+.ac-state > .ac-icon:first-child .ac-icon{width:32px;height:32px;font-size:32px}
+.ac-state__title{font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-.2px}
+.ac-state__text{font-size:13.5px;line-height:1.5;color:var(--text-2);max-width:300px}
+.ac-state .ac-btn{margin-top:8px;max-width:280px;width:100%}
+.ac-state + .ac-state{margin-top:4px}
+
+/* ---------- иллюстрация ---------- */
+.ac-illo{
+  width:100%;
+  height:190px;
+  border-radius:20px;
+  background-color:#EAF1F9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 190'%3E%3Crect width='360' height='190' rx='20' fill='%23EAF1F9'/%3E%3Cpath d='M58 150 L132 118 L206 86 L286 44' fill='none' stroke='%239DBEDC' stroke-width='3' stroke-dasharray='7 9' stroke-linecap='round'/%3E%3Crect x='74' y='132' width='36' height='40' rx='5' fill='%23FFFFFF'/%3E%3Crect x='126' y='106' width='40' height='66' rx='5' fill='%23CFE0F0'/%3E%3Crect x='182' y='78' width='44' height='94' rx='5' fill='%238FB8DA'/%3E%3Crect x='244' y='44' width='48' height='128' rx='5' fill='%232B73BB'/%3E%3Cg transform='translate(258,12)'%3E%3Cpath d='M18 24V2' stroke='%232E7D4F' stroke-width='3.4' stroke-linecap='round'/%3E%3Crect x='0' y='24' width='36' height='24' rx='4' fill='%232E7D4F'/%3E%3Cpath d='M4 14h28M4 20h20' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' opacity='.85'/%3E%3C/g%3E%3Ccircle cx='104' cy='72' r='15' fill='%23FFFFFF'/%3E%3Ccircle cx='104' cy='69' r='6' fill='%232B73BB'/%3E%3Cpath d='M94 92h20' stroke='%232B73BB' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M96 86v-12M112 86v-12' stroke='%232B73BB' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='88' cy='118' r='4' fill='%239DBEDC'/%3E%3Ccircle cx='286' cy='140' r='5' fill='%239DBEDC'/%3E%3Ccircle cx='214' cy='152' r='4' fill='%239DBEDC'/%3E%3C/svg%3E");
+  background-size:cover;background-position:center;
+}
+
+/* ---------- тост ---------- */
+.ac-toast{
+  position:absolute;
+  left:16px;right:16px;bottom:92px;
+  z-index:300;
+  display:flex;align-items:flex-start;gap:10px;
+  background:#17233B;color:#fff;
+  border-radius:14px;
+  padding:12px 14px;
+  box-shadow:0 16px 40px rgba(15,23,42,.3);
+  font-size:13px;line-height:1.4;
+  opacity:0;transform:translateY(14px);
+  transition:opacity .2s,transform .2s;
+  pointer-events:none;
+}
+.ac-toast.is-show{opacity:1;transform:none}
+.ac-toast .ac-icon{color:#7FD1A1;width:22px;height:22px;font-size:22px;flex:0 0 auto}
+.ac-toast__title{font-weight:700;font-size:13.5px}
+.ac-toast__text{color:#C9D3E2;font-size:12.5px;margin-top:1px}
+
+/* ---------- анимации ---------- */
+@keyframes ac-pop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes ac-sheetup{from{transform:translateY(100%)}to{transform:none}}
+
+/* ---------- мелкие экранные классы ---------- */
+.ac-option-group + .ac-sticky-bottom{margin-top:2px}
+.ac-tiles + .ac-sticky-bottom{margin-top:4px}
+.ac-hero-card + .ac-section-title{margin-top:4px}
+.ac-course-card + .ac-course-card{margin-top:8px}
+.ac-row + .ac-card{margin-top:8px}
+.ac-content .ac-card + .ac-card{margin-top:12px}
+.ac-content .ac-row-card + .ac-row-card{margin-top:8px}
+.ac-content .ac-chip + .ac-chip{margin:0}
+.ac-field + .ac-field{margin-top:0}
+.ac-content .ac-stack.ac-stack--4 > .ac-field{margin-top:0}
+
+/* ---------- адаптив ---------- */
+@media (max-width:1180px){
+  .proto-layout{flex-direction:column;align-items:center;padding:24px 16px 40px;gap:22px}
+  .proto-panel{width:400px;max-width:100%;position:static;max-height:none}
+  .proto-screens{max-height:180px}
+  .proto-log{max-height:140px}
+}
+@media (max-width:440px){
+  .proto-layout{padding:12px 8px 32px;gap:16px}
+  .ac-device{width:380px;height:800px;border-radius:50px;padding:8px}
+  .ac-screen{border-radius:42px}
+}
+
+</style>
+</head>
+<body>
+<div class="proto-layout">
+<div class="ac-device" id="device">
+    <div class="ac-statusbar"><span>9:41</span><span class="ac-statusbar__icons"><span class="ac-icon">signal_cellular_alt</span><span class="ac-icon">wifi</span><span class="ac-icon">battery_full</span></span></div>
+
+<section class="ac-screen is-drawer-open" data-ac-screen="menu" data-title="S0.1 · Боковое меню">
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Меню" data-ac-goto="menu" data-ac-track="menu_open"><span class="ac-icon">menu</span></button><span class="ac-topbar__title">Главная</span><button class="ac-icon-btn" aria-label="Закладки"><span class="ac-icon ac-icon--filled">bookmark</span></button><button class="ac-icon-btn" aria-label="Уведомления"><span class="ac-icon">notifications</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-card"><div class="ac-card__heading">Кризисный психолог</div><div class="ac-card__subtitle">Профессиональная переподготовка</div><div class="ac-progress"><div class="ac-progress__bar" style="width:48%"></div></div></div><h2 class="ac-section-title">Вам будет интересно</h2></div></div><nav class="ac-navbar"><button class="ac-navbar__item is-active" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav><div class="ac-drawer-scrim" data-ac-back></div><aside class="ac-drawer"><div class="ac-drawer__header"><span class="ac-avatar">АС</span><div class="ac-drawer__org">academcity<small>Lifetime learning partner</small></div></div><div class="ac-drawer__list"><button class="ac-drawer__item"><span class="ac-icon">school</span>Учебный план</button><button class="ac-drawer__item"><span class="ac-icon">support_agent</span>Сервис консультаций</button><button class="ac-drawer__item"><span class="ac-icon">library_books</span>Электронная библиотека</button><button class="ac-drawer__item"><span class="ac-icon">calendar_month</span>Календарь вебинаров</button><button class="ac-drawer__item" data-ac-goto="entry" data-ac-track="crc_open"><span class="ac-icon">explore</span>Центр развития карьеры<span class="ac-tag ac-tag--success" style="margin-left:auto">Новое</span></button><button class="ac-drawer__item"><span class="ac-icon">fact_check</span>Зачётная книжка</button><button class="ac-drawer__item"><span class="ac-icon">newspaper</span>Новости</button><button class="ac-drawer__item"><span class="ac-icon">forum</span>Сообщения</button><div class="ac-drawer__divider"></div><button class="ac-drawer__item"><span class="ac-icon">person</span>Профиль</button><button class="ac-drawer__item"><span class="ac-icon">download</span>Мои загрузки</button><button class="ac-drawer__item"><span class="ac-icon">settings</span>Настройки</button></div><div class="ac-drawer__footer">
+      <span class="ac-avatar">АС</span>
+      <div class="ac-drawer__user"><b>Анна Смирнова</b><small>Смирнова Анна Сергеевна</small></div>
+    </div>
+</aside>
+</section>
+<section class="ac-screen" data-ac-screen="entry" data-title="S1.1 · Вход, первый визит" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Центр развития карьеры</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-illo" data-illo="career-path" role="img" aria-label="Человек поднимается по ступеням к флажку"></div><div class="ac-stack ac-stack--2"><h2 class="ac-section-title">Постройте свой карьерный путь с ЦРК</h2><div class="ac-card__subtitle">Определите, где вы сейчас как специалист, куда хотите прийти и что для этого нужно сделать.</div></div><div class="ac-hero-card"><span class="ac-tag ac-tag--on-media" style="align-self:flex-start"><span class="ac-icon ac-icon--18">schedule</span>≈ 3 мин</span><h3 class="ac-hero-card__title">Пройти онбординг</h3><div>Ответьте на 11 вопросов — это займёт около 3 минут. После этого откроется доступ к разделу.</div><button class="ac-btn ac-btn--on-brand" data-ac-goto="q1" data-ac-track="onboarding_start">Начать</button></div><button class="ac-action-card" data-ac-goto="about" data-ac-track="about_open"><span class="ac-icon">info</span><span class="ac-row-card__body"><span>Ознакомиться с разделом</span><br><span class="ac-card__subtitle">Как работает Центр развития карьеры и чем он поможет</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item is-active" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="entry-continue" data-title="S1.2 · Вход, анкета начата" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Центр развития карьеры</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-illo" data-illo="career-path" role="img" aria-label="Человек поднимается по ступеням к флажку"></div><div class="ac-stack ac-stack--2"><h2 class="ac-section-title">Постройте свой карьерный путь с ЦРК</h2><div class="ac-card__subtitle">Определите, где вы сейчас как специалист, куда хотите прийти и что для этого нужно сделать.</div></div><div class="ac-hero-card"><span class="ac-tag ac-tag--on-media" style="align-self:flex-start"><span class="ac-icon ac-icon--18">schedule</span>≈ 2 мин</span><h3 class="ac-hero-card__title">Продолжить анкету</h3><div>Ответы сохранены — осталось совсем немного.</div><div class="ac-stack ac-stack--2"><div>Вопрос 4 из 11</div><div class="ac-progress ac-progress--on-brand" role="progressbar" aria-valuenow="4" aria-valuemax="11"><div class="ac-progress__bar" style="width:36%"></div></div></div><button class="ac-btn ac-btn--on-brand" data-ac-goto="q4" data-ac-track="quiz_resume">Продолжить</button></div><button class="ac-action-card" data-ac-goto="about" data-ac-track="about_open"><span class="ac-icon">info</span><span class="ac-row-card__body"><span>Ознакомиться с разделом</span><br><span class="ac-card__subtitle">Как работает Центр развития карьеры и чем он поможет</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item is-active" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="about" data-title="S2.1 · О Центре развития карьеры" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">О Центре развития карьеры</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><h2 class="ac-section-title">Что такое Центр развития карьеры</h2><div class="ac-card__text">Центр развития карьеры помогает студентам понять, где они сейчас как специалисты, определить свои задачи и построить путь к цели. Для этого мы используем анкетирование, тестирование, поддержку специалистов и специальные курсы.</div></div><h2 class="ac-section-title">Как это работает</h2><button class="ac-row-card"><span class="ac-icon-circle ac-icon-circle--primary">1</span><span class="ac-row-card__body"><span class="ac-row-card__title">Анкета</span><br><span class="ac-row-card__meta">Рассказываете о себе и своих целях</span></span></button><button class="ac-row-card"><span class="ac-icon-circle ac-icon-circle--primary">2</span><span class="ac-row-card__body"><span class="ac-row-card__title">Факультатив</span><br><span class="ac-row-card__meta">Проходите курс о том, как строить карьеру</span></span></button><button class="ac-row-card"><span class="ac-icon-circle ac-icon-circle--primary">3</span><span class="ac-row-card__body"><span class="ac-row-card__title">Инструменты</span><br><span class="ac-row-card__meta">Выбираете вебинары, курсы и вакансии под свою задачу</span></span></button><button class="ac-row-card"><span class="ac-icon-circle ac-icon-circle--primary">4</span><span class="ac-row-card__body"><span class="ac-row-card__title">Поддержка специалиста</span><br><span class="ac-row-card__meta">Обсуждаете план с экспертом ЦРК</span></span></button><h2 class="ac-section-title">Что вы получите</h2><div class="ac-content-list"><div class="ac-content-item"><span class="ac-icon-circle ac-icon-circle--doc"><span class="ac-icon">check</span></span><span class="ac-content-item__text">Понимание своей текущей точки как специалиста</span></div><div class="ac-content-item"><span class="ac-icon-circle ac-icon-circle--doc"><span class="ac-icon">check</span></span><span class="ac-content-item__text">Цель и план действий</span></div><div class="ac-content-item"><span class="ac-icon-circle ac-icon-circle--doc"><span class="ac-icon">check</span></span><span class="ac-content-item__text">Доступ к карьерным вебинарам и подборке вакансий</span></div><div class="ac-content-item"><span class="ac-icon-circle ac-icon-circle--doc"><span class="ac-icon">check</span></span><span class="ac-content-item__text">Консультации специалиста ЦРК</span></div></div></div><div class="ac-sticky-bottom"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-goto="q1" data-ac-track="onboarding_start">Пройти онбординг</button></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q1" data-title="S3 · Вопрос 1 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q1" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="1" aria-valuemax="11"><div class="ac-progress__bar" style="width:9%"></div></div><div class="ac-section-caption">Вопрос 1 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Что лучше описывает вашу ситуацию сейчас?</h1></div><div class="ac-option-group" data-ac-option-group role="radiogroup"><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Учусь и пока не работаю</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Работаю по специальности</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Работаю в другой сфере</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Ищу работу</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-goto="q2" data-ac-track="quiz_answer_1">Далее</button></div></div></div><div class="ac-dialog-scrim" id="exit-q1"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q2" data-title="S3 · Вопрос 2 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q2" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="2" aria-valuemax="11"><div class="ac-progress__bar" style="width:18%"></div></div><div class="ac-section-caption">Вопрос 2 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Какая у вас главная карьерная цель на ближайший год?</h1></div><div class="ac-option-group" data-ac-option-group role="radiogroup"><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Найти первую работу в новой сфере</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Сменить профессию</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Вырасти в текущей профессии</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Начать частную практику</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Пока не знаю</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-goto="q3" data-ac-track="quiz_answer_2">Далее</button></div></div></div><div class="ac-dialog-scrim" id="exit-q2"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q3" data-title="S3 · Вопрос 3 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q3" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress"><div class="ac-progress__bar" style="width:27%"></div></div><div class="ac-section-caption">Вопрос 3 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">В какой сфере хотите развиваться?</h1></div><div class="ac-field"><div class="ac-field__box"><input class="ac-field__input" type="text" value="Психология" aria-label="Сфера, в которой хотите развиваться" placeholder="Например, психология или HR" data-q3-input></div><div class="ac-field__support">Подставили ваше направление обучения — можно написать своё</div></div></div><div class="ac-sticky-bottom"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-goto="q4" data-ac-track="quiz_answer_3">Далее</button></div></div><div class="ac-dialog-scrim" id="exit-q3"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q4" data-title="S3 · Вопрос 4 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q4" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="4" aria-valuemax="11"><div class="ac-progress__bar" style="width:36%"></div></div><div class="ac-section-caption">Вопрос 4 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Сколько у вас опыта в этой сфере?</h1></div><div class="ac-option-group" data-ac-option-group role="radiogroup"><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Нет опыта</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">До 1 года</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">1–3 года</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Больше 3 лет</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-goto="q5" data-ac-track="quiz_answer_4">Далее</button></div></div></div><div class="ac-dialog-scrim" id="exit-q4"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q5" data-title="S3 · Вопрос 5 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q5" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="5" aria-valuemax="11"><div class="ac-progress__bar" style="width:45%"></div></div><div class="ac-section-caption">Вопрос 5 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Что сейчас больше всего мешает двигаться к цели?</h1></div><div class="ac-section-caption">Можно выбрать несколько</div><div class="ac-option-group" data-ac-option-group=multi role="group"><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Не хватает знаний</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Не понимаю, с чего начать</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Нет опыта для резюме</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Не знаю, где искать работу</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Не хватает уверенности</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-goto="q6" data-ac-track="quiz_answer_5">Далее</button></div></div></div><div class="ac-dialog-scrim" id="exit-q5"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q6" data-title="S3 · Вопрос 6 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q6" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="6" aria-valuemax="11"><div class="ac-progress__bar" style="width:54%"></div></div><div class="ac-section-caption">Вопрос 6 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Какая поддержка вам нужна?</h1></div><div class="ac-section-caption">Можно выбрать несколько</div><div class="ac-option-group" data-ac-option-group=multi role="group"><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Понять направление</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Составить резюме</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Подготовиться к собеседованию</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Найти вакансии</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Вырасти в профессии</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-goto="q7" data-ac-track="quiz_answer_6">Далее</button></div></div></div><div class="ac-dialog-scrim" id="exit-q6"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q7" data-title="S3 · Вопрос 7 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q7" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="7" aria-valuemax="11"><div class="ac-progress__bar" style="width:63%"></div></div><div class="ac-section-caption">Вопрос 7 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Какие направления вам интересны?</h1></div><div class="ac-section-caption">Можно выбрать несколько</div><div class="ac-tiles" data-ac-option-group="multi" role="group" style="flex-wrap:wrap;overflow:visible"><button class="ac-tile" role="checkbox" aria-checked="false"><span class="ac-radio"></span><span class="ac-icon ac-tile__art">architecture</span>Архитектура и строительство</button><button class="ac-tile" role="checkbox" aria-checked="false"><span class="ac-radio"></span><span class="ac-icon ac-tile__art">calculate</span>Бухгалтерский учёт</button><button class="ac-tile" role="checkbox" aria-checked="false"><span class="ac-radio"></span><span class="ac-icon ac-tile__art">gavel</span>Государственная служба и юриспруденция</button><button class="ac-tile" role="checkbox" aria-checked="false"><span class="ac-radio"></span><span class="ac-icon ac-tile__art">record_voice_over</span>Дефектология</button><button class="ac-tile" role="checkbox" aria-checked="false"><span class="ac-radio"></span><span class="ac-icon ac-tile__art">palette</span>Дизайн</button><button class="ac-tile" role="checkbox" aria-checked="false"><span class="ac-radio"></span><span class="ac-icon ac-tile__art">description</span>Документоведение и делопроизводство</button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-goto="q8" data-ac-track="quiz_answer_7">Далее</button></div></div></div><div class="ac-dialog-scrim" id="exit-q7"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q8" data-title="S3 · Вопрос 8 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q8" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="8" aria-valuemax="11"><div class="ac-progress__bar" style="width:72%"></div></div><div class="ac-section-caption">Вопрос 8 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Какие программы вам интересны?</h1></div><div class="ac-section-caption">Можно выбрать несколько</div><div class="ac-option-group" data-ac-option-group=multi role="group"><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Повышение квалификации</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Профессиональная переподготовка</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-goto="q9" data-ac-track="quiz_answer_8">Далее</button></div></div></div><div class="ac-dialog-scrim" id="exit-q8"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q9" data-title="S3 · Вопрос 9 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q9" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="9" aria-valuemax="11"><div class="ac-progress__bar" style="width:81%"></div></div><div class="ac-section-caption">Вопрос 9 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Какова цель вашего обучения?</h1></div><div class="ac-section-caption">Можно выбрать несколько</div><div class="ac-option-group" data-ac-option-group=multi role="group"><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Для личного развития</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Есть пробелы в знаниях в текущей профессии</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Знаний достаточно, нужен документ о квалификации</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Требование законодательства или работодателя</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Для повышения или роста заработка</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Хочу получить дополнительную специальность</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Хочу запустить своё дело и изучаю предметную область</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-goto="q10" data-ac-track="quiz_answer_9">Далее</button></div></div></div><div class="ac-dialog-scrim" id="exit-q9"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q10" data-title="S3 · Вопрос 10 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q10" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="10" aria-valuemax="11"><div class="ac-progress__bar" style="width:90%"></div></div><div class="ac-section-caption">Вопрос 10 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Какая продолжительность обучения вам подходит?</h1></div><div class="ac-section-caption">Можно выбрать несколько</div><div class="ac-option-group" data-ac-option-group=multi role="group"><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Короткие курсы — до 2 месяцев</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Средние — от 2 до 6 месяцев</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">Длинные — от 6 месяцев</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-goto="q11" data-ac-track="quiz_answer_10">Далее</button></div></div></div><div class="ac-dialog-scrim" id="exit-q10"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="q11" data-title="S3 · Вопрос 11 из 11" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету" data-ac-open-dialog="exit-q11" data-ac-track="quiz_close"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="11" aria-valuemax="11"><div class="ac-progress__bar" style="width:100%"></div></div><div class="ac-section-caption">Вопрос 11 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Хотели бы вы обсудить свой карьерный план со специалистом?</h1></div><div class="ac-option-group" data-ac-option-group role="radiogroup"><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Да, хочу консультацию</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Позже</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-quiz-next data-ac-track="quiz_finish" data-quiz-finish>Завершить</button></div></div></div><div class="ac-dialog-scrim" id="exit-q11"><div class="ac-dialog" role="dialog" aria-modal="true"><h3 class="ac-dialog__title">Прервать анкету?</h3><div class="ac-dialog__text"><p>Ваши ответы сохранятся — продолжить можно в любой момент.</p></div><div class="ac-dialog__actions"><button class="ac-btn ac-btn--text" data-ac-close data-ac-goto="entry-continue" data-ac-track="quiz_exit">Выйти</button><button class="ac-btn ac-btn--text" data-ac-close data-ac-track="quiz_exit_cancel">Продолжить анкету</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="quiz-sending" data-title="S3.6 · Отправка ответов" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="11" aria-valuemax="11"><div class="ac-progress__bar" style="width:100%"></div></div><div class="ac-section-caption">Вопрос 11 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Хотели бы вы обсудить свой карьерный план со специалистом?</h1></div><div class="ac-option-group" data-ac-option-group role="radiogroup"><button class="ac-option is-selected" role="radio" aria-checked="true"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Да, хочу консультацию</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Позже</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block is-loading">Завершить</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="quiz-error" data-title="S3.7 · Ошибка сети" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Анкета</span><button class="ac-icon-btn" aria-label="Прервать анкету"><span class="ac-icon">close</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="11" aria-valuemax="11"><div class="ac-progress__bar" style="width:100%"></div></div><div class="ac-section-caption">Вопрос 11 из 11</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Хотели бы вы обсудить свой карьерный план со специалистом?</h1></div><div class="ac-option-group" data-ac-option-group role="radiogroup"><button class="ac-option is-selected" role="radio" aria-checked="true"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Да, хочу консультацию</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Позже</span></span></button></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><div class="ac-banner ac-banner--error"><span class="ac-icon">error</span><div><div class="ac-banner__title">Не удалось сохранить ответы</div><div class="ac-banner__text">Проверьте интернет и нажмите «Завершить» ещё раз. Ответы не потеряются.</div></div></div><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-track="quiz_finish_retry" data-quiz-finish>Завершить</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="member" data-title="S4.1 · Вы участник ЦРК" hidden>
+<div class="ac-topbar"><span class="ac-topbar__title ac-topbar__title--sm">Центр развития карьеры</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-state"><span class="ac-icon-circle"><span class="ac-icon ac-icon--filled">verified</span></span><div class="ac-state__title">Вы участник Центра развития карьеры!</div><div class="ac-state__text">Спасибо за ответы. Мы учли их, чтобы подсказывать вам следующие шаги. Статус участника появился в вашем профиле.</div></div><div class="ac-card"><div class="ac-person"><span class="ac-avatar">АС</span><div class="ac-person__body"><div class="ac-person__name">Анна Смирнова</div><span class="ac-tag ac-tag--brand"><span class="ac-icon ac-icon--filled">star</span>Участник ЦРК</span></div></div><div class="ac-note"><span class="ac-icon">info</span><span>Так статус выглядит в вашем профиле</span></div></div></div><div class="ac-sticky-bottom"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-goto="home" data-ac-track="crc_home_open">Перейти в раздел</button></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="home" data-title="S5.1 · Главный ЦРК" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Меню" data-ac-goto="menu" data-ac-track="menu_open"><span class="ac-icon">menu</span></button><span class="ac-topbar__title ac-topbar__title--sm">Центр развития карьеры</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><span class="ac-tag ac-tag--brand" style="align-self:flex-start"><span class="ac-icon ac-icon--filled">star</span>Участник ЦРК</span><h1 class="ac-section-title">Анна, добро пожаловать в Центр развития карьеры!</h1><div class="ac-card__subtitle">Здесь собраны инструменты, которые помогут определить цель и прийти к ней. Начните с первого шага — мы подскажем, что делать дальше.</div></div><div class="ac-card"><div class="ac-card__heading">Мой путь в ЦРК</div><div class="ac-stepper"><div class="ac-stepper__step is-done"><span class="ac-stepper__dot"><span class="ac-icon">check</span></span>Знакомство</div><div class="ac-stepper__step is-done"><span class="ac-stepper__dot"><span class="ac-icon">check</span></span>Анкета</div><div class="ac-stepper__step is-current"><span class="ac-stepper__dot"></span>Факультатив</div><div class="ac-stepper__step"><span class="ac-stepper__dot"></span>Первый инструмент</div></div></div><div class="ac-hero-card"><span class="ac-tag ac-tag--on-media" style="align-self:flex-start">Ваш следующий шаг</span><h3 class="ac-hero-card__title">Факультатив «Как построить карьеру»</h3><div>Курс поможет определить цель и составить план развития. 12 уроков.</div><button class="ac-btn ac-btn--on-brand" data-ac-open-dialog="sheet-enroll" data-ac-track="next_step_click" data-ac-goal="elective_enrolled">Следующий шаг</button></div><h2 class="ac-section-title">Сервисы ЦРК</h2><button class="ac-row-card" data-ac-open-dialog="sheet-enroll" data-ac-track="service_open_elective" data-ac-goal="elective_enrolled"><span class="ac-icon-circle"><span class="ac-icon">school</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Факультатив</span><br><span class="ac-row-card__meta">Первый шаг участника</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="calendar" data-ac-track="service_open_webinar_signup"><span class="ac-icon-circle"><span class="ac-icon">event_available</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Записаться на вебинар</span><br><span class="ac-row-card__meta">Ближайший: 19 ноября, 19:00</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="records" data-ac-track="service_open_webinar_records"><span class="ac-icon-circle"><span class="ac-icon">smart_display</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Записи вебинаров</span><br><span class="ac-row-card__meta">Смотрите в удобное время</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="consult" data-ac-track="service_open_consult"><span class="ac-icon-circle"><span class="ac-icon">support_agent</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Консультация</span><br><span class="ac-row-card__meta">Обсудите план со специалистом</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="psy-1" data-ac-track="service_open_psy"><span class="ac-icon-circle"><span class="ac-icon">psychology</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Психологическая поддержка</span> <span class="ac-tag ac-tag--success">Бесплатно</span><br><span class="ac-row-card__meta">Бесплатная сессия со стажёром-выпускником под супервизией</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><h2 class="ac-section-title">Скоро в ЦРК</h2><button class="ac-row-card" data-ac-goto="soon-internships" data-ac-track="service_open_internships"><span class="ac-icon-circle ac-icon-circle--locked"><span class="ac-icon">work</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Стажировки</span><br><span class="ac-row-card__meta">Подпишитесь, чтобы узнать о запуске</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="soon-vacancies" data-ac-track="service_open_vacancies"><span class="ac-icon-circle ac-icon-circle--locked"><span class="ac-icon">business_center</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Вакансии</span><br><span class="ac-row-card__meta">Подпишитесь, чтобы узнать о запуске</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="soon-resume" data-ac-track="service_open_resume"><span class="ac-icon-circle ac-icon-circle--locked"><span class="ac-icon">description</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Резюме</span><br><span class="ac-row-card__meta">Подпишитесь, чтобы узнать о запуске</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><div class="ac-banner"><span class="ac-icon">person</span><div><div class="ac-banner__title">Не знаете, с чего начать?</div><div class="ac-banner__text">Специалист ЦРК поможет выбрать подходящий инструмент.</div><button class="ac-link" data-ac-goto="crc-request" data-ac-track="hint_write_specialist">Написать специалисту ›</button></div></div></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item is-active" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav><div class="ac-sheet-scrim" id="sheet-enroll"><div class="ac-sheet" role="dialog" aria-modal="true"><span class="ac-sheet__handle"></span><span class="ac-icon-circle"><span class="ac-icon">task_alt</span></span><h3 class="ac-sheet__title">Вы зачислены на факультатив!</h3><div class="ac-sheet__text">Курс «Центр развития карьеры: как построить карьеру» добавлен в раздел «Обучение». Начните с первого урока, когда будет удобно.</div><div class="ac-sheet__actions"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-goto="learning" data-ac-track="go_to_learning">Перейти к обучению</button><button class="ac-btn ac-btn--text ac-btn--block" data-ac-goto="home-after" data-ac-track="stay_in_crc">Остаться в разделе</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="home-after" data-title="S5.2 · Главный после зачисления" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Меню" data-ac-goto="menu" data-ac-track="menu_open"><span class="ac-icon">menu</span></button><span class="ac-topbar__title ac-topbar__title--sm">Центр развития карьеры</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><span class="ac-tag ac-tag--brand" style="align-self:flex-start"><span class="ac-icon ac-icon--filled">star</span>Участник ЦРК</span><h1 class="ac-section-title">Анна, добро пожаловать в Центр развития карьеры!</h1><div class="ac-card__subtitle">Здесь собраны инструменты, которые помогут определить цель и прийти к ней. Начните с первого шага — мы подскажем, что делать дальше.</div></div><div class="ac-card"><div class="ac-card__heading">Мой путь в ЦРК</div><div class="ac-stepper"><div class="ac-stepper__step is-done"><span class="ac-stepper__dot"><span class="ac-icon">check</span></span>Знакомство</div><div class="ac-stepper__step is-done"><span class="ac-stepper__dot"><span class="ac-icon">check</span></span>Анкета</div><div class="ac-stepper__step is-current"><span class="ac-stepper__dot"></span>Факультатив<span class="ac-stepper__meta">В процессе</span></div><div class="ac-stepper__step"><span class="ac-stepper__dot"></span>Первый инструмент</div></div></div><div class="ac-hero-card"><span class="ac-tag ac-tag--on-media" style="align-self:flex-start">Ваш следующий шаг</span><h3 class="ac-hero-card__title">Продолжите факультатив</h3><div>Пройдено 0 из 12 уроков</div><div class="ac-progress"><div class="ac-progress__bar" style="width:0%"></div></div><button class="ac-btn ac-btn--on-brand" data-ac-goto="learning" data-ac-track="next_step_click">Перейти к обучению</button></div><h2 class="ac-section-title">Сервисы ЦРК</h2><button class="ac-row-card" data-ac-goto="learning" data-ac-track="service_open_elective"><span class="ac-icon-circle"><span class="ac-icon">school</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Факультатив</span><br><span class="ac-row-card__meta">Вы зачислены · 0 из 12</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="calendar" data-ac-track="service_open_webinar_signup"><span class="ac-icon-circle"><span class="ac-icon">event_available</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Записаться на вебинар</span><br><span class="ac-row-card__meta">Ближайший: 19 ноября, 19:00</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="records" data-ac-track="service_open_webinar_records"><span class="ac-icon-circle"><span class="ac-icon">smart_display</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Записи вебинаров</span><br><span class="ac-row-card__meta">Смотрите в удобное время</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="consult" data-ac-track="service_open_consult"><span class="ac-icon-circle"><span class="ac-icon">support_agent</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Консультация</span><br><span class="ac-row-card__meta">Обсудите план со специалистом</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="psy-1" data-ac-track="service_open_psy"><span class="ac-icon-circle"><span class="ac-icon">psychology</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Психологическая поддержка</span> <span class="ac-tag ac-tag--success">Бесплатно</span><br><span class="ac-row-card__meta">Бесплатная сессия со стажёром-выпускником под супервизией</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><h2 class="ac-section-title">Скоро в ЦРК</h2><button class="ac-row-card" data-ac-goto="soon-internships" data-ac-track="service_open_internships"><span class="ac-icon-circle ac-icon-circle--locked"><span class="ac-icon">work</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Стажировки</span><br><span class="ac-row-card__meta">Подпишитесь, чтобы узнать о запуске</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="soon-vacancies" data-ac-track="service_open_vacancies"><span class="ac-icon-circle ac-icon-circle--locked"><span class="ac-icon">business_center</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Вакансии</span><br><span class="ac-row-card__meta">Подпишитесь, чтобы узнать о запуске</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><button class="ac-row-card" data-ac-goto="soon-resume" data-ac-track="service_open_resume"><span class="ac-icon-circle ac-icon-circle--locked"><span class="ac-icon">description</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Резюме</span><br><span class="ac-row-card__meta">Подпишитесь, чтобы узнать о запуске</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button><div class="ac-banner"><span class="ac-icon">person</span><div><div class="ac-banner__title">Не знаете, с чего начать?</div><div class="ac-banner__text">Специалист ЦРК поможет выбрать подходящий инструмент.</div><button class="ac-link" data-ac-goto="crc-request" data-ac-track="hint_write_specialist">Написать специалисту ›</button></div></div></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item is-active" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="learning" data-title="S7.1 · Мои программы" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Меню" data-ac-goto="menu" data-ac-track="menu_open"><span class="ac-icon">menu</span></button><span class="ac-topbar__title ac-topbar__title--sm">Мои программы</span><button class="ac-icon-btn" aria-label="Закладки"><span class="ac-icon ac-icon--filled">bookmark</span></button><button class="ac-icon-btn" aria-label="Уведомления"><span class="ac-icon">notifications</span></button></div><div class="ac-tabs"><button class="ac-tabs__tab is-active"><span class="ac-tabs__label">В процессе</span></button><button class="ac-tabs__tab"><span class="ac-tabs__label">Пройденное</span></button><button class="ac-tabs__tab"><span class="ac-tabs__label">Избранное</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-card"><div class="ac-row"><span class="ac-tag ac-tag--brand">Факультатив ЦРК</span><span class="ac-tag ac-tag--success">Новое</span></div><div class="ac-card__heading">Центр развития карьеры: как построить карьеру</div><div class="ac-card__subtitle">Факультатив</div><div class="ac-progress"><div class="ac-progress__bar" style="width:0%"></div></div><div class="ac-row ac-row--between"><span class="ac-card__subtitle">0 из 12 уроков</span><button class="ac-btn ac-btn--outlined ac-btn--sm" data-ac-track="elective_start">Начать</button></div></div><div class="ac-card"><div class="ac-card__heading">Кризисный психолог</div><div class="ac-card__subtitle">Профессиональная переподготовка</div><div class="ac-progress"><div class="ac-progress__bar" style="width:48%"></div></div><div class="ac-row ac-row--between"><span class="ac-card__subtitle">11 из 23 дисциплин</span><button class="ac-btn ac-btn--outlined ac-btn--sm">Продолжить учиться</button></div></div><div class="ac-card"><div class="ac-card__heading">Основы когнитивно-поведенческой терапии</div><div class="ac-card__subtitle">Повышение квалификации</div><div class="ac-progress"><div class="ac-progress__bar" style="width:17%"></div></div><div class="ac-row ac-row--between"><span class="ac-card__subtitle">3 из 18 тем</span><button class="ac-btn ac-btn--outlined ac-btn--sm">Продолжить учиться</button></div></div></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item is-active" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="calendar" data-title="S8.1 · Календарь вебинаров" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Меню" data-ac-goto="menu" data-ac-track="menu_open"><span class="ac-icon">menu</span></button><span class="ac-topbar__title ac-topbar__title--sm">Календарь вебинаров</span><button class="ac-icon-btn" aria-label="Закладки"><span class="ac-icon ac-icon--filled">bookmark</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-field"><div class="ac-field__box"><select class="ac-field__input" aria-label="Тип событий"><option>Вебинары ЦРК</option><option>Все вебинары</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div></div><div class="ac-card"><div class="ac-cal"><div class="ac-cal__head"><button class="ac-icon-btn" aria-label="Предыдущий месяц"><span class="ac-icon">chevron_left</span></button><span class="ac-cal__month">Ноябрь 2026</span><button class="ac-icon-btn" aria-label="Следующий месяц" data-ac-goto="calendar-empty" data-ac-track="calendar_next_month"><span class="ac-icon">chevron_right</span></button></div><div class="ac-cal__grid"><span class="ac-cal__dow">Пн</span><span class="ac-cal__dow">Вт</span><span class="ac-cal__dow">Ср</span><span class="ac-cal__dow">Чт</span><span class="ac-cal__dow">Пт</span><span class="ac-cal__dow">Сб</span><span class="ac-cal__dow">Вс</span><span class="ac-cal__day is-other"><span class="ac-cal__num">26</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">27</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">28</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">29</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">30</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">31</span></span><span class="ac-cal__day"><span class="ac-cal__num">1</span></span><span class="ac-cal__day"><span class="ac-cal__num">2</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">3</span></span><span class="ac-cal__day"><span class="ac-cal__num">4</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">5</span></span><span class="ac-cal__day"><span class="ac-cal__num">6</span></span><span class="ac-cal__day"><span class="ac-cal__num">7</span></span><span class="ac-cal__day"><span class="ac-cal__num">8</span></span><span class="ac-cal__day"><span class="ac-cal__num">9</span></span><span class="ac-cal__day"><span class="ac-cal__num">10</span></span><span class="ac-cal__day is-visited is-start is-end is-today"><span class="ac-cal__num">11</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">12</span></span><span class="ac-cal__day"><span class="ac-cal__num">13</span></span><span class="ac-cal__day"><span class="ac-cal__num">14</span></span><span class="ac-cal__day"><span class="ac-cal__num">15</span></span><span class="ac-cal__day"><span class="ac-cal__num">16</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">17</span></span><span class="ac-cal__day"><span class="ac-cal__num">18</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">19</span></span><span class="ac-cal__day"><span class="ac-cal__num">20</span></span><span class="ac-cal__day"><span class="ac-cal__num">21</span></span><span class="ac-cal__day"><span class="ac-cal__num">22</span></span><span class="ac-cal__day"><span class="ac-cal__num">23</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">24</span></span><span class="ac-cal__day"><span class="ac-cal__num">25</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">26</span></span><span class="ac-cal__day"><span class="ac-cal__num">27</span></span><span class="ac-cal__day"><span class="ac-cal__num">28</span></span><span class="ac-cal__day"><span class="ac-cal__num">29</span></span><span class="ac-cal__day"><span class="ac-cal__num">30</span></span></div></div></div><h2 class="ac-section-title">11 ноября</h2><div class="ac-card"><div class="ac-row ac-row--between"><span class="ac-tag ac-tag--info">19:00</span><button class="ac-icon-btn ac-icon-btn--primary" aria-label="Напомнить"><span class="ac-icon">notifications</span></button></div><div class="ac-card__heading">ЦРК. Самопрезентация: как рассказать о себе, как о профессионале</div><div class="ac-card__subtitle">Вебинар ЦРК · онлайн</div><div class="ac-row ac-row--end"><button class="ac-btn ac-btn--outlined ac-btn--sm" data-ac-goto="calendar-registered" data-ac-track="webinar_signup" data-ac-goal="webinar_signup" data-snack="webinar">Записаться</button></div></div></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item is-active" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="calendar-registered" data-title="S8.3 · Записан на вебинар" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Меню" data-ac-goto="menu" data-ac-track="menu_open"><span class="ac-icon">menu</span></button><span class="ac-topbar__title ac-topbar__title--sm">Календарь вебинаров</span><button class="ac-icon-btn" aria-label="Закладки"><span class="ac-icon ac-icon--filled">bookmark</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-field"><div class="ac-field__box"><select class="ac-field__input" aria-label="Тип событий"><option>Вебинары ЦРК</option><option>Все вебинары</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div></div><div class="ac-card"><div class="ac-cal"><div class="ac-cal__head"><button class="ac-icon-btn" aria-label="Предыдущий месяц"><span class="ac-icon">chevron_left</span></button><span class="ac-cal__month">Ноябрь 2026</span><button class="ac-icon-btn" aria-label="Следующий месяц"><span class="ac-icon">chevron_right</span></button></div><div class="ac-cal__grid"><span class="ac-cal__dow">Пн</span><span class="ac-cal__dow">Вт</span><span class="ac-cal__dow">Ср</span><span class="ac-cal__dow">Чт</span><span class="ac-cal__dow">Пт</span><span class="ac-cal__dow">Сб</span><span class="ac-cal__dow">Вс</span><span class="ac-cal__day is-other"><span class="ac-cal__num">26</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">27</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">28</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">29</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">30</span></span><span class="ac-cal__day is-other"><span class="ac-cal__num">31</span></span><span class="ac-cal__day"><span class="ac-cal__num">1</span></span><span class="ac-cal__day"><span class="ac-cal__num">2</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">3</span></span><span class="ac-cal__day"><span class="ac-cal__num">4</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">5</span></span><span class="ac-cal__day"><span class="ac-cal__num">6</span></span><span class="ac-cal__day"><span class="ac-cal__num">7</span></span><span class="ac-cal__day"><span class="ac-cal__num">8</span></span><span class="ac-cal__day"><span class="ac-cal__num">9</span></span><span class="ac-cal__day"><span class="ac-cal__num">10</span></span><span class="ac-cal__day is-visited is-start is-end is-today"><span class="ac-cal__num">11</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">12</span></span><span class="ac-cal__day"><span class="ac-cal__num">13</span></span><span class="ac-cal__day"><span class="ac-cal__num">14</span></span><span class="ac-cal__day"><span class="ac-cal__num">15</span></span><span class="ac-cal__day"><span class="ac-cal__num">16</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">17</span></span><span class="ac-cal__day"><span class="ac-cal__num">18</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">19</span></span><span class="ac-cal__day"><span class="ac-cal__num">20</span></span><span class="ac-cal__day"><span class="ac-cal__num">21</span></span><span class="ac-cal__day"><span class="ac-cal__num">22</span></span><span class="ac-cal__day"><span class="ac-cal__num">23</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">24</span></span><span class="ac-cal__day"><span class="ac-cal__num">25</span></span><span class="ac-cal__day is-visited is-start is-end"><span class="ac-cal__num">26</span></span><span class="ac-cal__day"><span class="ac-cal__num">27</span></span><span class="ac-cal__day"><span class="ac-cal__num">28</span></span><span class="ac-cal__day"><span class="ac-cal__num">29</span></span><span class="ac-cal__day"><span class="ac-cal__num">30</span></span></div></div></div><h2 class="ac-section-title">11 ноября</h2><div class="ac-card"><div class="ac-row ac-row--between"><span class="ac-tag ac-tag--info">19:00</span><button class="ac-icon-btn ac-icon-btn--primary" aria-label="Напомнить"><span class="ac-icon">notifications</span></button></div><div class="ac-card__heading">ЦРК. Самопрезентация: как рассказать о себе, как о профессионале</div><div class="ac-card__subtitle">Вебинар ЦРК · онлайн</div><div class="ac-row ac-row--between"><span class="ac-tag ac-tag--success"><span class="ac-icon">check</span>Вы записаны</span><button class="ac-btn ac-btn--text" data-ac-goto="calendar" data-ac-track="webinar_signup_cancel">Отменить запись</button></div></div></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item is-active" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="calendar-empty" data-title="S8.2 · Месяц без вебинаров" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Меню" data-ac-goto="menu" data-ac-track="menu_open"><span class="ac-icon">menu</span></button><span class="ac-topbar__title ac-topbar__title--sm">Календарь вебинаров</span><button class="ac-icon-btn" aria-label="Закладки"><span class="ac-icon ac-icon--filled">bookmark</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-field"><div class="ac-field__box"><select class="ac-field__input" aria-label="Тип событий"><option>Вебинары ЦРК</option><option>Все вебинары</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div></div><div class="ac-card"><div class="ac-cal"><div class="ac-cal__head"><button class="ac-icon-btn" aria-label="Предыдущий месяц" data-ac-back><span class="ac-icon">chevron_left</span></button><span class="ac-cal__month">Декабрь 2026</span><button class="ac-icon-btn" aria-label="Следующий месяц"><span class="ac-icon">chevron_right</span></button></div><div class="ac-cal__grid"><span class="ac-cal__dow">Пн</span><span class="ac-cal__dow">Вт</span><span class="ac-cal__dow">Ср</span><span class="ac-cal__dow">Чт</span><span class="ac-cal__dow">Пт</span><span class="ac-cal__dow">Сб</span><span class="ac-cal__dow">Вс</span><span class="ac-cal__day is-other"><span class="ac-cal__num">30</span></span><span class="ac-cal__day"><span class="ac-cal__num">1</span></span><span class="ac-cal__day"><span class="ac-cal__num">2</span></span><span class="ac-cal__day"><span class="ac-cal__num">3</span></span><span class="ac-cal__day"><span class="ac-cal__num">4</span></span><span class="ac-cal__day"><span class="ac-cal__num">5</span></span><span class="ac-cal__day"><span class="ac-cal__num">6</span></span><span class="ac-cal__day"><span class="ac-cal__num">7</span></span><span class="ac-cal__day"><span class="ac-cal__num">8</span></span><span class="ac-cal__day"><span class="ac-cal__num">9</span></span><span class="ac-cal__day"><span class="ac-cal__num">10</span></span><span class="ac-cal__day"><span class="ac-cal__num">11</span></span><span class="ac-cal__day"><span class="ac-cal__num">12</span></span><span class="ac-cal__day"><span class="ac-cal__num">13</span></span><span class="ac-cal__day"><span class="ac-cal__num">14</span></span><span class="ac-cal__day"><span class="ac-cal__num">15</span></span><span class="ac-cal__day"><span class="ac-cal__num">16</span></span><span class="ac-cal__day"><span class="ac-cal__num">17</span></span><span class="ac-cal__day"><span class="ac-cal__num">18</span></span><span class="ac-cal__day"><span class="ac-cal__num">19</span></span><span class="ac-cal__day"><span class="ac-cal__num">20</span></span><span class="ac-cal__day"><span class="ac-cal__num">21</span></span><span class="ac-cal__day"><span class="ac-cal__num">22</span></span><span class="ac-cal__day"><span class="ac-cal__num">23</span></span><span class="ac-cal__day"><span class="ac-cal__num">24</span></span><span class="ac-cal__day"><span class="ac-cal__num">25</span></span><span class="ac-cal__day"><span class="ac-cal__num">26</span></span><span class="ac-cal__day"><span class="ac-cal__num">27</span></span><span class="ac-cal__day"><span class="ac-cal__num">28</span></span><span class="ac-cal__day"><span class="ac-cal__num">29</span></span><span class="ac-cal__day"><span class="ac-cal__num">30</span></span><span class="ac-cal__day"><span class="ac-cal__num">31</span></span></div></div></div><div class="ac-state"><span class="ac-icon">event_busy</span><div class="ac-state__title">В декабре вебинаров ЦРК пока нет</div><div class="ac-state__text">Посмотрите записи прошедших вебинаров</div><button class="ac-btn ac-btn--outlined" data-ac-goto="records" data-ac-track="records_from_empty">Смотреть записи</button></div></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item is-active" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="records" data-title="S9.1 · Записи вебинаров" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Записи вебинаров</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-field"><div class="ac-field__box"><span class="ac-icon ac-field__trailing">search</span><input class="ac-field__input" type="search" placeholder="Поиск по записям" aria-label="Поиск по записям" data-records-search></div></div><div class="ac-card__subtitle" data-records-count>4 записи</div><div class="ac-course-card ac-course-card--row" role="link" tabindex="0" data-ac-track="record_open"><div class="ac-cover"><span class="ac-icon">smart_display</span></div><div class="ac-course-card__body"><span class="ac-course-card__title">ЦРК. Практикум делового общения и эффективность аргументации</span><span class="ac-course-card__meta">Запись вебинара · 1 ч 32 мин</span></div></div><div class="ac-course-card ac-course-card--row" role="link" tabindex="0" data-ac-track="record_open"><div class="ac-cover"><span class="ac-icon">smart_display</span></div><div class="ac-course-card__body"><span class="ac-course-card__title">ЦРК. Самопрезентация: как рассказать о себе, как о профессионале</span><span class="ac-course-card__meta">Запись вебинара · 1 ч 10 мин</span></div></div><div class="ac-course-card ac-course-card--row" role="link" tabindex="0" data-ac-track="record_open"><div class="ac-cover"><span class="ac-icon">smart_display</span></div><div class="ac-course-card__body"><span class="ac-course-card__title">ЦРК. «Отношения с собой: перестать быть себе врагом»</span><span class="ac-course-card__meta">Запись вебинара · 58 мин</span></div></div><div class="ac-course-card ac-course-card--row" role="link" tabindex="0" data-ac-track="record_open"><div class="ac-cover"><span class="ac-icon">smart_display</span></div><div class="ac-course-card__body"><span class="ac-course-card__title">ЦРК. Продвижение своих услуг через платформу ВКонтакте</span><span class="ac-course-card__meta">Запись вебинара · 1 ч 24 мин</span></div></div><div class="ac-state" data-records-empty hidden><span class="ac-icon">search_off</span><div class="ac-state__title">Ничего не нашлось</div><div class="ac-state__text">Измените запрос или посмотрите все записи</div></div></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item is-active" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="consult" data-title="S10.1 · Сервис консультаций" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Меню" data-ac-goto="menu" data-ac-track="menu_open"><span class="ac-icon">menu</span></button><span class="ac-topbar__title ac-topbar__title--sm">Сервис консультаций</span><button class="ac-icon-btn" aria-label="Закладки"><span class="ac-icon ac-icon--filled">bookmark</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><details class="ac-accordion" open><summary class="ac-accordion__head">Что такое «Сервис консультаций»?<span class="ac-icon">expand_more</span></summary><div class="ac-accordion__body ac-stack ac-stack--2"><span>Запишитесь на личную консультацию, чтобы проработать важные для вас вопросы — от профессиональных сомнений до личных переживаний.</span><span>Для регулярных встреч с одним специалистом договоритесь о фиксированном времени на первой сессии.</span><span>После трёх консультаций можно получить сертификат.</span></div></details><div class="ac-chips"><button class="ac-chip is-selected"><span class="ac-icon">check</span>Карьерная консультация</button><button class="ac-chip" data-ac-track="consult_filter">Психология</button><button class="ac-chip" data-ac-track="consult_filter">Профессиональная супервизия</button><button class="ac-chip" data-ac-track="consult_filter">Логопедия и дефектология</button></div><div class="ac-row"><div class="ac-field" style="flex:1"><div class="ac-field__box"><select class="ac-field__input" aria-label="Специалисты"><option>Все специалисты</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div></div><button class="ac-icon-btn ac-icon-btn--tonal" aria-label="Выбрать дату"><span class="ac-icon-btn__bg"></span><span class="ac-icon">calendar_month</span></button></div><div class="ac-row ac-row--end"><button class="ac-btn ac-btn--outlined ac-btn--sm"><span class="ac-icon">account_balance_wallet</span>Баланс консультаций</button></div><div class="ac-card"><div class="ac-person"><span class="ac-avatar">МК</span><div class="ac-person__body"><div class="ac-person__overline">Карьерный консультант</div><div class="ac-person__name">Мария Котова</div></div></div><div class="ac-kv"><span class="ac-kv__label">Ближайшее окно</span><span class="ac-kv__value">20 ноября, 15:00</span></div><div class="ac-row ac-row--end"><button class="ac-btn ac-btn--outlined ac-btn--sm" data-ac-goto="consult-booked" data-ac-track="consult_book" data-ac-goal="consult_booked" data-snack="consult">Записаться</button></div></div><div class="ac-card"><div class="ac-person"><span class="ac-avatar">ИБ</span><div class="ac-person__body"><div class="ac-person__overline">HR-эксперт</div><div class="ac-person__name">Илья Белов</div></div></div><div class="ac-kv"><span class="ac-kv__label">Ближайшее окно</span><span class="ac-kv__value">21 ноября, 11:00</span></div><div class="ac-row ac-row--end"><button class="ac-btn ac-btn--outlined ac-btn--sm">Записаться</button></div></div><button class="ac-row-card" data-ac-goto="crc-request" data-ac-track="crc_request_open"><span class="ac-icon-circle"><span class="ac-icon">mail</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Есть вопрос к ЦРК?</span><br><span class="ac-row-card__meta">Напишите обращение — специалист ответит на почту</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item is-active" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="consult-booked" data-title="S10.2 · Записан на консультацию" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Меню" data-ac-goto="menu" data-ac-track="menu_open"><span class="ac-icon">menu</span></button><span class="ac-topbar__title ac-topbar__title--sm">Сервис консультаций</span><button class="ac-icon-btn" aria-label="Закладки"><span class="ac-icon ac-icon--filled">bookmark</span></button></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--3"><div class="ac-row"><div class="ac-field" style="flex:1"><div class="ac-field__box"><select class="ac-field__input" aria-label="Специалисты"><option>Все специалисты</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div></div><button class="ac-icon-btn ac-icon-btn--tonal" aria-label="Выбрать дату"><span class="ac-icon-btn__bg"></span><span class="ac-icon">calendar_month</span></button></div><div class="ac-row ac-row--end"><button class="ac-btn ac-btn--outlined ac-btn--sm"><span class="ac-icon">account_balance_wallet</span>Баланс консультаций</button></div><div class="ac-card"><div class="ac-person"><span class="ac-avatar">МК</span><div class="ac-person__body"><div class="ac-person__overline">Карьерный консультант</div><div class="ac-person__name">Мария Котова</div></div></div><div class="ac-kv"><span class="ac-kv__label">Ближайшее окно</span><span class="ac-kv__value">20 ноября, 15:00</span></div><span class="ac-tag ac-tag--success"><span class="ac-icon">check</span>Вы записаны · 20 ноября, 15:00</span></div><div class="ac-card"><div class="ac-person"><span class="ac-avatar">ИБ</span><div class="ac-person__body"><div class="ac-person__overline">HR-эксперт</div><div class="ac-person__name">Илья Белов</div></div></div><div class="ac-kv"><span class="ac-kv__label">Ближайшее окно</span><span class="ac-kv__value">21 ноября, 11:00</span></div><div class="ac-row ac-row--end"><button class="ac-btn ac-btn--outlined ac-btn--sm">Записаться</button></div></div><button class="ac-row-card" data-ac-goto="crc-request" data-ac-track="crc_request_open"><span class="ac-icon-circle"><span class="ac-icon">mail</span></span><span class="ac-row-card__body"><span class="ac-row-card__title">Есть вопрос к ЦРК?</span><br><span class="ac-row-card__meta">Напишите обращение — специалист ответит на почту</span></span><span class="ac-chevron"><span class="ac-icon">chevron_right</span></span></button></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item is-active" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="crc-request" data-title="S11.1 · Обращение в ЦРК" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Центр развития карьеры</span></div><div class="ac-content"><div data-ac-form><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--1"><div class="ac-form-header"><h1 class="ac-form-header__title">Обращение в ЦРК</h1></div><div class="ac-card__subtitle">Задайте вопрос специалисту Центра развития карьеры или предложите идею. Часть полей мы заполнили из вашего личного кабинета.</div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">ФИО</div><div class="ac-field is-disabled"><div class="ac-field__box"><input class="ac-field__input" value="Смирнова Анна Сергеевна" aria-label="ФИО" disabled><span class="ac-icon ac-field__trailing">lock</span></div><div class="ac-field__support">Из личного кабинета</div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Программа обучения</div><div class="ac-field"><div class="ac-field__box"><select class="ac-field__input" aria-label="Программа обучения"><option selected>Кризисный психолог</option><option>Основы когнитивно-поведенческой терапии</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div><div class="ac-field__support">Выберите, если учитесь на нескольких программах</div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Тема обращения</div><div class="ac-field"><div class="ac-field__box"><select class="ac-field__input is-placeholder" aria-label="Тема обращения" name="topic" data-ac-required="Выберите тему обращения"><option value="" disabled selected>Выберите тему</option><option>Карьерный план и цели</option><option>Факультатив «Как построить карьеру»</option><option>Вебинары ЦРК</option><option>Резюме и собеседования</option><option>Другое</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Ваш вопрос или предложение</div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" placeholder="Опишите, с чем нужна помощь" aria-label="Ваш вопрос или предложение" name="question" data-ac-required="Опишите вопрос или предложение"></textarea></div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Контактный email</div><div class="ac-field is-disabled"><div class="ac-field__box"><input class="ac-field__input" value="a.smirnova@mail.ru" aria-label="Контактный email" disabled><span class="ac-icon ac-field__trailing">lock</span></div><div class="ac-field__support">Сюда придёт ответ специалиста ЦРК</div></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--2"><button type="button" class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-submit data-ac-track="crc_request_submit" data-send="crc">Отправить обращение</button><div class="ac-field__support" style="text-align:center">Выберите тему и напишите вопрос</div></div></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="crc-sending" data-title="S11.3 · Отправка обращения" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Центр развития карьеры</span></div><div class="ac-content"><div data-ac-form><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--1"><div class="ac-form-header"><h1 class="ac-form-header__title">Обращение в ЦРК</h1></div><div class="ac-card__subtitle">Задайте вопрос специалисту Центра развития карьеры или предложите идею. Часть полей мы заполнили из вашего личного кабинета.</div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">ФИО</div><div class="ac-field is-disabled"><div class="ac-field__box"><input class="ac-field__input" value="Смирнова Анна Сергеевна" aria-label="ФИО" disabled><span class="ac-icon ac-field__trailing">lock</span></div><div class="ac-field__support">Из личного кабинета</div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Программа обучения</div><div class="ac-field"><div class="ac-field__box"><select class="ac-field__input" aria-label="Программа обучения"><option selected>Кризисный психолог</option><option>Основы когнитивно-поведенческой терапии</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div><div class="ac-field__support">Выберите, если учитесь на нескольких программах</div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Тема обращения</div><div class="ac-field"><div class="ac-field__box"><select class="ac-field__input" aria-label="Тема обращения"><option selected>Карьерный план и цели</option><option>Факультатив «Как построить карьеру»</option><option>Вебинары ЦРК</option><option>Резюме и собеседования</option><option>Другое</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Ваш вопрос или предложение</div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" placeholder="Опишите, с чем нужна помощь" aria-label="Ваш вопрос или предложение">Хочу сменить профессию на психолога-консультанта. С чего начать поиск первых клиентов?</textarea></div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Контактный email</div><div class="ac-field is-disabled"><div class="ac-field__box"><input class="ac-field__input" value="a.smirnova@mail.ru" aria-label="Контактный email" disabled><span class="ac-icon ac-field__trailing">lock</span></div><div class="ac-field__support">Сюда придёт ответ специалиста ЦРК</div></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--2"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block is-loading">Отправить обращение</button></div></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="crc-error" data-title="S11.4 · Ошибка сети" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Центр развития карьеры</span></div><div class="ac-content"><div data-ac-form><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--1"><div class="ac-form-header"><h1 class="ac-form-header__title">Обращение в ЦРК</h1></div><div class="ac-card__subtitle">Задайте вопрос специалисту Центра развития карьеры или предложите идею. Часть полей мы заполнили из вашего личного кабинета.</div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">ФИО</div><div class="ac-field is-disabled"><div class="ac-field__box"><input class="ac-field__input" value="Смирнова Анна Сергеевна" aria-label="ФИО" disabled><span class="ac-icon ac-field__trailing">lock</span></div><div class="ac-field__support">Из личного кабинета</div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Программа обучения</div><div class="ac-field"><div class="ac-field__box"><select class="ac-field__input" aria-label="Программа обучения"><option selected>Кризисный психолог</option><option>Основы когнитивно-поведенческой терапии</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div><div class="ac-field__support">Выберите, если учитесь на нескольких программах</div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Тема обращения</div><div class="ac-field"><div class="ac-field__box"><select class="ac-field__input" aria-label="Тема обращения"><option selected>Карьерный план и цели</option><option>Факультатив «Как построить карьеру»</option><option>Вебинары ЦРК</option><option>Резюме и собеседования</option><option>Другое</option></select><span class="ac-icon ac-field__trailing">expand_more</span></div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Ваш вопрос или предложение</div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" placeholder="Опишите, с чем нужна помощь" aria-label="Ваш вопрос или предложение">Хочу сменить профессию на психолога-консультанта. С чего начать поиск первых клиентов?</textarea></div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Контактный email</div><div class="ac-field is-disabled"><div class="ac-field__box"><input class="ac-field__input" value="a.smirnova@mail.ru" aria-label="Контактный email" disabled><span class="ac-icon ac-field__trailing">lock</span></div><div class="ac-field__support">Сюда придёт ответ специалиста ЦРК</div></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--2"><div class="ac-banner ac-banner--error"><span class="ac-icon">wifi_off</span><div><div class="ac-banner__title">Не удалось отправить</div><div class="ac-banner__text">Проверьте интернет и отправьте ещё раз. Текст обращения сохранён.</div></div></div><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-track="crc_request_retry" data-send="crc">Отправить обращение</button></div></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-1" data-title="S12.1 · Шаг 1 · Программа и согласия" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="1" aria-valuemax="7"><div class="ac-progress__bar" style="width:14%"></div></div><div class="ac-section-caption">Шаг 1 из 7</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Программа внутренних стажировок</h1></div><div class="ac-card__subtitle">Бесплатная психологическая помощь от стажёров-выпускников АНО ДПО «НИУДПО имени К.Д. Ушинского».</div><div class="ac-card"><div class="ac-card__heading">В каком формате можно получить помощь?</div><div class="ac-note"><span class="ac-icon">person</span><span><b>Индивидуальные консультации:</b> 1 бесплатная сессия со стажёром-выпускником под супервизией опытных наставников.</span></div><div class="ac-note"><span class="ac-icon">psychology</span><span><b>Практическая помощь:</b> разбор причин вашей ситуации с помощью современных методик.</span></div><div class="ac-note"><span class="ac-icon">school</span><span><b>Вклад в обучение:</b> вы получаете поддержку и помогаете расти будущим специалистам.</span></div></div><div class="ac-banner"><span class="ac-icon">info</span><div><div class="ac-banner__title">Важно</div><div class="ac-banner__text ac-stack ac-stack--2"><span><b>Подбор специалиста</b> не гарантирован. Если не найдём консультанта, напишем в течение 2 недель.</span><span><b>Сроки ожидания:</b> подбор занимает до 2 недель. Для срочных ситуаций лучше выбрать другой формат помощи.</span><span><b>Обратная связь:</b> можем связаться с вами, чтобы узнать впечатления о встрече.</span><span><b>После первой сессии:</b> бесплатно проходит 1 встреча. Дальше вы сами решаете — завершить работу или продолжить вне программы.</span></div></div></div><div class="ac-stack ac-stack--1"><div class="ac-section-label">Согласия</div><div class="ac-section-caption">Отметьте все пункты, чтобы продолжить</div></div><div class="ac-option-group" data-ac-option-group="multi" role="group"><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__text">Предоставляя АНО ДПО «НИУДПО имени К.Д. Ушинского» свои персональные данные, я соглашаюсь на их обработку в соответствии с «Политикой конфиденциальности», размещённой на официальном сайте.</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__text">Я готов(-а) работать онлайн: у меня есть место, где я могу уединиться, стабильный интернет и устройство для передачи и получения видео и аудио.</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__text">Даю согласие АНО ДПО «НИУДПО имени К.Д. Ушинского» на обработку персональных данных в целях подбора подходящего консультанта и проведения индивидуальных сессий с обучающимися стажёрами под руководством супервизоров.</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__text">Я осведомлён(-а), что в ходе сессии мною могут быть раскрыты факты моей биографии, жизненные ситуации и иные сведения конфиденциального характера, включая персональные данные, и даю согласие на их обработку стажёром и супервизором в целях оказания мне индивидуальной консультации.</span></span></button></div><a class="ac-link" href="https://niidpo.ru/page/politika-v-otnoshenii-obrabotki-personalnyh-dannyh" target="_blank" rel="noopener">Политика конфиденциальности ↗</a><div class="ac-note"><span class="ac-icon">info</span><span>Я уведомлен(-а), что в любой момент могу:<br>— отказаться от проведения сессии;<br>— отозвать своё согласие на обработку персональных данных, направив уведомление на адрес <b>help_crk@academcity.online</b>.<br><br>Согласие на обработку персональных данных даётся со дня направления анкеты на срок 6 месяцев со дня получения уведомления о невозможности подбора консультанта или со дня окончания последней сессии.</span></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-psy-next data-ac-goto="psy-2" data-ac-track="psy_step_1">Далее</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-2" data-title="S12.3 · Шаг 2 · Ваши данные" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="2" aria-valuemax="7"><div class="ac-progress__bar" style="width:28%"></div></div><div class="ac-section-caption">Шаг 2 из 7</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Ваши данные</h1></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Имя</div><div class="ac-field is-disabled"><div class="ac-field__box"><input class="ac-field__input" value="Смирнова Анна Сергеевна" aria-label="Имя" disabled><span class="ac-icon ac-field__trailing">lock</span></div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Почта для связи</div><div class="ac-field is-disabled"><div class="ac-field__box"><input class="ac-field__input" value="a.smirnova@mail.ru" aria-label="Почта для связи" disabled><span class="ac-icon ac-field__trailing">lock</span></div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Телефон</div><div class="ac-field is-disabled"><div class="ac-field__box"><input class="ac-field__input" value="+7 (999) 111-22-33" aria-label="Телефон" disabled><span class="ac-icon ac-field__trailing">lock</span></div></div></div><div class="ac-note"><span class="ac-icon">info</span><span>Данные взяты из вашего профиля — по ним специалисты свяжутся с вами. Если что-то устарело, измените это в профиле.</span></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-psy-next data-ac-goto="psy-3" data-ac-track="psy_step_2">Далее</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-3" data-title="S12.4 · Шаг 3 · Запрос" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="3" aria-valuemax="7"><div class="ac-progress__bar" style="width:42%"></div></div><div class="ac-section-caption">Шаг 3 из 7</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Опишите кратко, с каким запросом вы хотите обратиться к психологу</h1></div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" rows="6" placeholder="Например: тревога перед сменой работы" aria-label="Опишите кратко, с каким запросом вы хотите обратиться к психологу"></textarea></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-psy-next data-ac-goto="psy-4" data-ac-track="psy_step_3">Далее</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-4" data-title="S12.5 · Шаг 4 · Медучреждения" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="4" aria-valuemax="7"><div class="ac-progress__bar" style="width:57%"></div></div><div class="ac-section-caption">Шаг 4 из 7</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Обращались ли вы с этим или похожим вопросом в профильные медицинские учреждения?</h1></div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" rows="6" placeholder="Если да — куда и с каким результатом" aria-label="Обращались ли вы с этим или похожим вопросом в профильные медицинские учреждения?"></textarea></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-psy-next data-ac-goto="psy-5" data-ac-track="psy_step_4">Далее</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-5" data-title="S12.6 · Шаг 5 · Ваш опыт" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="5" aria-valuemax="7"><div class="ac-progress__bar" style="width:71%"></div></div><div class="ac-section-caption">Шаг 5 из 7</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Ваш опыт</h1></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Есть ли у вас опыт консультирования или терапии в качестве клиента?</div><div class="ac-option-group" data-ac-option-group role="radiogroup"><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Да</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Нет</span></span></button></div></div><div class="ac-stack ac-stack--2" data-psy-more hidden><div class="ac-section-label">Если да, опишите подробнее, с чем обращались и какой был итог</div><div class="ac-section-caption">Необязательно</div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" rows="4" placeholder="Например: тревога, 5 встреч, стало легче" aria-label="Подробнее об опыте консультирования"></textarea></div></div></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Есть ли у вас опыт переживания насилия, тяжёлой травмы или борьбы с зависимостями?</div><div class="ac-option-group" data-ac-option-group role="radiogroup"><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Да</span></span></button><button class="ac-option" role="radio" aria-checked="false"><span class="ac-radio ac-radio--solid"></span><span class="ac-option__body"><span class="ac-option__title">Нет</span></span></button></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-psy-next data-ac-goto="psy-6" data-ac-track="psy_step_5">Далее</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-6" data-title="S12.7 · Шаг 6 · Ожидания" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="6" aria-valuemax="7"><div class="ac-progress__bar" style="width:85%"></div></div><div class="ac-section-caption">Шаг 6 из 7</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">Какие у вас ожидания от консультанта и от работы с ним?</h1></div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" rows="6" placeholder="Опишите кратко" aria-label="Какие у вас ожидания от консультанта и от работы с ним?"></textarea></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-psy-next data-ac-goto="psy-7" data-ac-track="psy_step_6">Далее</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-7" data-title="S12.8 · Шаг 7 · Время" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="7" aria-valuemax="7"><div class="ac-progress__bar" style="width:100%"></div></div><div class="ac-section-caption">Шаг 7 из 7</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">В какое время суток вам удобно проходить сессии?</h1></div><div class="ac-card__subtitle">Время московское (UTC+3). Отметьте несколько вариантов — так быстрее подберём консультанта.</div><div class="ac-option-group" data-ac-option-group="multi" role="group"><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">9:00–12:00</span><br><span class="ac-option__text">утро</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">12:00–15:00</span><br><span class="ac-option__text">день</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">15:00–18:00</span><br><span class="ac-option__text">после обеда</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">18:00–21:00</span><br><span class="ac-option__text">вечер</span></span></button></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Комментарий</div><div class="ac-section-caption">Необязательно. Например, удобные дни или что ещё важно знать консультанту</div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" rows="3" placeholder="Например: удобно по будням после 19:00" aria-label="Комментарий к заявке"></textarea></div></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" disabled data-psy-next data-ac-track="psy_step_7" data-send="psy">Отправить</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-sending" data-title="S12.9 · Отправка заявки" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="7" aria-valuemax="7"><div class="ac-progress__bar" style="width:100%"></div></div><div class="ac-section-caption">Шаг 7 из 7</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">В какое время суток вам удобно проходить сессии?</h1></div><div class="ac-card__subtitle">Время московское (UTC+3). Отметьте несколько вариантов — так быстрее подберём консультанта.</div><div class="ac-option-group" data-ac-option-group="multi" role="group"><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">9:00–12:00</span><br><span class="ac-option__text">утро</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">12:00–15:00</span><br><span class="ac-option__text">день</span></span></button><button class="ac-option ac-option--multi is-selected" role="checkbox" aria-checked="true"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">15:00–18:00</span><br><span class="ac-option__text">после обеда</span></span></button><button class="ac-option ac-option--multi is-selected" role="checkbox" aria-checked="true"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">18:00–21:00</span><br><span class="ac-option__text">вечер</span></span></button></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Комментарий</div><div class="ac-section-caption">Необязательно. Например, удобные дни или что ещё важно знать консультанту</div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" rows="3" placeholder="Например: удобно по будням после 19:00" aria-label="Комментарий к заявке"></textarea></div></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block is-loading">Отправить</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-error" data-title="S12.10 · Ошибка сети" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-stack ac-stack--2"><div class="ac-progress" role="progressbar" aria-valuenow="7" aria-valuemax="7"><div class="ac-progress__bar" style="width:100%"></div></div><div class="ac-section-caption">Шаг 7 из 7</div></div><div class="ac-form-header"><h1 class="ac-form-header__title">В какое время суток вам удобно проходить сессии?</h1></div><div class="ac-card__subtitle">Время московское (UTC+3). Отметьте несколько вариантов — так быстрее подберём консультанта.</div><div class="ac-option-group" data-ac-option-group="multi" role="group"><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">9:00–12:00</span><br><span class="ac-option__text">утро</span></span></button><button class="ac-option ac-option--multi" role="checkbox" aria-checked="false"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">12:00–15:00</span><br><span class="ac-option__text">день</span></span></button><button class="ac-option ac-option--multi is-selected" role="checkbox" aria-checked="true"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">15:00–18:00</span><br><span class="ac-option__text">после обеда</span></span></button><button class="ac-option ac-option--multi is-selected" role="checkbox" aria-checked="true"><span class="ac-checkbox"></span><span class="ac-option__body"><span class="ac-option__title">18:00–21:00</span><br><span class="ac-option__text">вечер</span></span></button></div><div class="ac-stack ac-stack--2"><div class="ac-section-label">Комментарий</div><div class="ac-section-caption">Необязательно. Например, удобные дни или что ещё важно знать консультанту</div><div class="ac-field"><div class="ac-field__box"><textarea class="ac-field__input" rows="3" placeholder="Например: удобно по будням после 19:00" aria-label="Комментарий к заявке"></textarea></div></div></div></div><div class="ac-sticky-bottom"><div class="ac-stack ac-stack--3"><div class="ac-banner ac-banner--error"><span class="ac-icon">wifi_off</span><div><div class="ac-banner__title">Не удалось отправить заявку</div><div class="ac-banner__text">Проверьте интернет и нажмите «Отправить» ещё раз. Ответы сохранены.</div></div></div><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-track="psy_retry" data-send="psy">Отправить</button></div></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="psy-done" data-title="S12.11 · Спасибо за заявку" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Психологическая поддержка</span></div><div class="ac-content"><div class="ac-content__pad ac-stack ac-stack--4"><div class="ac-state"><span class="ac-icon-circle"><span class="ac-icon">task_alt</span></span><div class="ac-state__title">Спасибо за заявку</div><div class="ac-state__text">Благодарим за заявку на бесплатную психологическую помощь и поддержку. В ближайшее время специалисты свяжутся с вами по контактам из вашего профиля.</div></div><div class="ac-note"><span class="ac-icon">schedule</span><span>Подбор консультанта занимает до 2 недель.</span></div><button class="ac-btn ac-btn--outlined ac-btn--block" data-ac-goto="home" data-ac-track="back_to_crc">Вернуться в раздел</button></div></div>
+</section>
+<section class="ac-screen" data-ac-screen="soon-internships" data-title="S13 · Стажировки — в разработке" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Стажировки</span></div><div class="ac-content"><div class="ac-state"><span class="ac-icon-circle"><span class="ac-icon">work</span></span><span class="ac-tag ac-tag--neutral">В разработке</span><div class="ac-state__title">Раздел «Стажировки» в разработке</div><div class="ac-state__text">Подпишитесь — мы уведомим вас, когда он заработает.</div></div><div class="ac-sticky-bottom"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-track="fake_door_subscribe_internships" data-ac-goal="fake_door_subscribe" data-subscribe><span class="ac-icon">notifications</span>Подписаться</button></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item is-active" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="soon-vacancies" data-title="S13 · Вакансии — в разработке" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Вакансии</span></div><div class="ac-content"><div class="ac-state"><span class="ac-icon-circle"><span class="ac-icon">business_center</span></span><span class="ac-tag ac-tag--neutral">В разработке</span><div class="ac-state__title">Раздел «Вакансии» в разработке</div><div class="ac-state__text">Подпишитесь — мы уведомим вас, когда он заработает.</div></div><div class="ac-sticky-bottom"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-track="fake_door_subscribe_vacancies" data-ac-goal="fake_door_subscribe" data-subscribe><span class="ac-icon">notifications</span>Подписаться</button></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item is-active" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+<section class="ac-screen" data-ac-screen="soon-resume" data-title="S13 · Резюме — в разработке" hidden>
+<div class="ac-topbar"><button class="ac-icon-btn" aria-label="Назад" data-ac-back><span class="ac-icon">arrow_back</span></button><span class="ac-topbar__title ac-topbar__title--sm">Резюме</span></div><div class="ac-content"><div class="ac-state"><span class="ac-icon-circle"><span class="ac-icon">description</span></span><span class="ac-tag ac-tag--neutral">В разработке</span><div class="ac-state__title">Раздел «Резюме» в разработке</div><div class="ac-state__text">Подпишитесь — мы уведомим вас, когда он заработает.</div></div><div class="ac-sticky-bottom"><button class="ac-btn ac-btn--filled ac-btn--lg ac-btn--block" data-ac-track="fake_door_subscribe_resume" data-ac-goal="fake_door_subscribe" data-subscribe><span class="ac-icon">notifications</span>Подписаться</button></div></div><nav class="ac-navbar"><button class="ac-navbar__item" data-ac-track="nav_home"><span class="ac-navbar__indicator"><span class="ac-icon">home</span></span>Главная</button><button class="ac-navbar__item" data-ac-track="nav_learning"><span class="ac-navbar__indicator"><span class="ac-icon">school</span></span>Обучение</button><button class="ac-navbar__item" data-ac-track="nav_catalog"><span class="ac-navbar__indicator"><span class="ac-icon">shopping_bag</span></span>Каталог</button><button class="ac-navbar__item" data-ac-track="nav_webinars"><span class="ac-navbar__indicator"><span class="ac-icon">video_library</span></span>Вебинары</button><button class="ac-navbar__item is-active" data-ac-track="nav_menu" data-ac-goto="menu"><span class="ac-navbar__indicator"><span class="ac-icon">more_horiz</span></span>Меню</button></nav>
+</section>
+    <div class="ac-gesture" data-ac-back title="Жест «назад»"></div>
+  </div>
+
+  <aside class="proto-panel">
+    <h2>Прототип · Центр развития карьеры</h2>
+    <div><h3>Экраны</h3><div class="proto-screens" id="proto-screens"></div></div>
+    <div><h3>События</h3><pre class="proto-log" id="proto-log"></pre></div>
+    <div class="proto-actions">
+      <button id="proto-reset">Сначала</button>
+      <button id="proto-export">Скачать события JSON</button>
+      <button id="proto-net">Сеть: есть</button>
+    </div>
+  </aside>
+
+</div>
+<script>
+/* ============================================================
+   ЦРК · кликабельный прототип — логика и иконки
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var device = document.getElementById("device");
+  var screens = Array.prototype.slice.call(device.querySelectorAll("[data-ac-screen]"));
+  var byId = {};
+  screens.forEach(function (s) { byId[s.dataset.acScreen] = s; });
+
+  var logEl = document.getElementById("proto-log");
+  var listEl = document.getElementById("proto-screens");
+  var netBtn = document.getElementById("proto-net");
+  var start = performance.now();
+  var events = [];
+  var current = "menu";
+  var history = [];
+  var offline = false;
+  var crcOrigin = "home";
+
+  /* ---------- иконки (inline SVG, без внешних шрифтов) ---------- */
+  var ICONS = {
+    home: '<path d="M4 11.2 12 4l8 7.2"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/>',
+    school: '<path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M6.5 11.4V17c0 1.7 2.7 3.5 5.5 3.5s5.5-1.8 5.5-3.5v-5.6"/><path d="M21 9v6"/>',
+    shopping_bag: '<path d="M5.5 8.5h13l-1 12h-11l-1-12Z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+    video_library: '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 11 5-3v8l-5-3Z"/>',
+    more_horiz: '<circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    arrow_back: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
+    chevron_right: '<path d="m9 6 6 6-6 6"/>',
+    chevron_left: '<path d="m15 6-6 6 6 6"/>',
+    expand_more: '<path d="m6 9 6 6 6-6"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+    lock: '<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>',
+    notifications: '<path d="M12 4a6 6 0 0 1 6 6c0 4.2 2.2 6 2.2 6H3.8S6 14.2 6 10a6 6 0 0 1 6-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+    bookmark: '<path d="M6 4h12v17l-6-4-6 4V4Z"/>',
+    smart_display: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10.5 10.5 4 2.5-4 2.5v-5Z"/><path d="M9 20h6"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v6"/><path d="M12 8h.01"/>',
+    person: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5.5 20c.6-3.6 3.4-5.7 6.5-5.7s5.9 2.1 6.5 5.7"/>',
+    description: '<path d="M6 3.5h7l4 4v13H6v-17Z"/><path d="M13 3.5v4h4"/><path d="M9.5 12h5M9.5 16h5"/>',
+    work: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3.5 13h17"/>',
+    support_agent: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.6 3.4-5.8 7-5.8 3.6 0 6.4 2.2 7 5.8"/><path d="M16 5.6a3.2 3.2 0 0 1 3.2 3.2v1.6"/><path d="M19.2 10.4a3.2 3.2 0 0 1 0 6"/>',
+    star: '<path d="m12 3.8 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 10l5.9-.9L12 3.8Z"/>',
+    schedule: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    psychology: '<path d="M8 4.5a4 4 0 0 0-4 4 4 4 0 0 0 1.5 7.6V19h5v-4h2v4h4v-6a4.5 4.5 0 0 0-1.2-8.9A4 4 0 0 0 8 4.5Z"/>',
+    calendar_month: '<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    business_center: '<path d="M4 20V9.5L12 5l8 4.5V20"/><path d="M9 20v-6h6v6M8 12h.01M12 12h.01M16 12h.01M10 16h.01M14 16h.01"/>',
+    wifi_off: '<path d="M3 8.5S6.5 6 12 6s9 2.5 9 5.5"/><path d="M6 12.2S8.8 10 12 10s6 2.2 6 5.2"/><path d="M9.5 16a5 5 0 0 0 5 0"/><path d="m4 4 16 16"/>',
+    task_alt: '<circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16 9.5"/>',
+    mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    event_available: '<rect x="3.5" y="5.5" width="17" height="16" rx="2.5"/><path d="M3.5 10.5h17M8 3.5v4M16 3.5v4"/><path d="m8.5 16 2.5 2.5 4.5-5"/>',
+    account_balance_wallet: '<path d="M3.5 7.5h14v10h-14a3 3 0 0 1 0-6Z"/><path d="M3.5 10.5h14a2.5 2.5 0 0 1 0 5h-14"/><circle cx="16.5" cy="13" r="1" fill="currentColor" stroke="none"/>',
+    wifi: '<path d="M3 9.5S6.5 6.5 12 6.5s9 3 9 5.5"/><path d="M6 12.5S9 10.3 12 10.3s6 2.2 6 5"/><path d="M9 16a3.5 3.5 0 0 0 6 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>',
+    verified: '<circle cx="12" cy="12" r="9"/><path d="m7.8 12.2 2.6 2.6 5.8-6"/>',
+    signal_cellular_alt: '<path d="M5 19V11M9.5 19V6M14 19v-4M18.5 19V9"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>',
+    search_off: '<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5M8.5 8.5l4 4M12.5 8.5l4 4"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/>',
+    record_voice_over: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.6 0 2.2-1 2.2-2.1 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8h1.7c3 0 5.2-2.2 5.2-5.1A8.2 8.2 0 0 0 12 3.5Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="9.5" r="1.2" fill="currentColor" stroke="none"/>',
+    newspaper: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/>',
+    library_books: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/>',
+    gavel: '<path d="m13.5 3.5 7 7-4 4-7-7 4-4Z"/><path d="m10.5 6.5-7 7 3 3 7-7"/><path d="M2 21h20"/>',
+    forum: '<path d="M4 5.5h16v10H9l-5 4v-4H4v-10Z"/><path d="M8 9h8M8 12h5"/>',
+    fact_check: '<rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9 4.5V2.5h6v2M8.5 13l2.2 2.2L15.5 10.5"/>',
+    explore: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2Z"/>',
+    event_busy: '<rect x="3.5" y="5.5" width="17" height="16" rx="2.5"/><path d="M3.5 10.5h17M8 3.5v4M16 3.5v4"/><path d="m10 15 4 4M14 15l-4 4"/>',
+    error: '<path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 9.5V14M12 17v.5"/>',
+    download: '<path d="M12 4v10M8 10.5 12 14.5 16 10.5M5 19h14"/>',
+    calculate: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M16 16h.01M8.5 19.5h7"/>',
+    battery_full: '<rect x="3" y="7" width="15" height="10" rx="2.5"/><path d="M18 10.5h2v3h-2"/><path d="M6 10.5V13h4v-2.5h-2z"/>',
+    architecture: '<path d="M3 21V9.5L12 4l9 5.5V21"/><path d="M9 21v-6h6v6M8 12h.01M12 12h.01M16 12h.01M10 16h.01M14 16h.01"/>'
+  };
+
+  function iconSVG(name) {
+    var body = ICONS[name];
+    if (!body) return "";
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + "</svg>";
+  }
+
+  function renderIcons(root) {
+    root.querySelectorAll(".ac-icon").forEach(function (el) {
+      if (el.querySelector("svg")) return;
+      var name = el.textContent.trim();
+      if (/^\d$/.test(name)) return;
+      var html = iconSVG(name);
+      if (html) el.innerHTML = html;
+    });
+  }
+  renderIcons(document);
+
+  /* ---------- иллюстрация «карьерный путь» ---------- */
+  var ILLUSTRATION_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190">' +
+    '<rect width="360" height="190" rx="20" fill="#EAF1F9"/>' +
+    '<line x1="40" y1="150" x2="320" y2="150" stroke="#C9D8E8" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M296 104C286 76 270 48 244 26" fill="none" stroke="#7FA8C9" stroke-width="3.5" stroke-dasharray="6 8" stroke-linecap="round"/>' +
+    '<rect x="54" y="110" width="34" height="40" rx="6" fill="#B9CFE6"/>' +
+    '<rect x="104" y="88" width="38" height="62" rx="6" fill="#A9C8E2"/>' +
+    '<rect x="158" y="66" width="42" height="84" rx="6" fill="#6F9ECB"/>' +
+    '<rect x="216" y="38" width="46" height="112" rx="6" fill="#2B73BB"/>' +
+    '<path d="M239 38V16" stroke="#1D5180" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<path d="M242 20h31l-16 14 16 14H242z" fill="#2E7D4F"/>' +
+    '<circle cx="298" cy="110" r="9" fill="#33415C"/>' +
+    '<path d="M298 121v19" stroke="#33415C" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M298 132l-9 16M298 132l9 16" stroke="#33415C" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M294 127l-11 6" stroke="#33415C" stroke-width="3.5" stroke-linecap="round"/>' +
+    '</svg>';
+  document.querySelectorAll(".ac-illo").forEach(function (el) {
+    el.style.backgroundImage = "url('data:image/svg+xml," + encodeURIComponent(ILLUSTRATION_SVG) + "')";
+  });
+
+  /* ---------- события ---------- */
+  function format(ev) {
+    var sec = Math.floor(ev.t);
+    var dec = Math.floor((ev.t - sec) * 10);
+    return String(sec).padStart(3, "0") + "." + dec + "s  " + String(ev.screen || "-").padEnd(18, " ") + ev.name + (ev.goal ? " → " + ev.goal : "");
+  }
+  function track(name, data) {
+    var ev = Object.assign({ t: (performance.now() - start) / 1000, screen: current, name: name }, data || {});
+    events.push(ev);
+    if (logEl) {
+      logEl.textContent = events.map(format).join("\n");
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    window.dispatchEvent(new CustomEvent("ac:event", { detail: ev }));
+    return ev;
+  }
+
+  /* ---------- навигация ---------- */
+  function renderList() {
+    if (!listEl) return;
+    listEl.innerHTML = "";
+    screens.forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = s.dataset.title || s.dataset.acScreen;
+      b.dataset.target = s.dataset.acScreen;
+      b.addEventListener("click", function () { go(s.dataset.acScreen); });
+      listEl.appendChild(b);
+    });
+  }
+
+  function go(id, opts) {
+    opts = opts || {};
+    if (!byId[id]) return;
+    if (id === current) return;
+    if (opts.replace) {
+      if (history.length && history[history.length - 1] === current) history.pop();
+    } else {
+      history.push(current);
+    }
+    current = id;
+    screens.forEach(function (s) {
+      s.hidden = s.dataset.acScreen !== id;
+      if (!s.hidden) {
+        var c = s.querySelector(".ac-content");
+        if (c) c.scrollTop = 0;
+      }
+    });
+    if (listEl) {
+      Array.prototype.forEach.call(listEl.children, function (b) {
+        b.classList.toggle("is-current", b.dataset.target === id);
+      });
+    }
+    track("screen_view", { screen: id });
+    if (opts.goal) track("goal", { goal: opts.goal, screen: id });
+  }
+
+  function back() {
+    var prev = history.pop();
+    if (!prev || !byId[prev]) prev = "menu";
+    if (prev === "quiz-sending" || prev === "crc-sending" || prev === "psy-sending") {
+      prev = history.pop() || "menu";
+    }
+    go(prev);
+  }
+
+  function openOverlay(id) {
+    var scrim = device.querySelector("#" + CSS.escape(id));
+    if (!scrim) return;
+    closeOverlays();
+    /* небольшая задержка, чтобы шторка открывалась поверх схлопывающейся */
+    scrim.classList.add("is-open");
+    if (scrim.id === "sheet-enroll") {
+      var trig = device.querySelector('[data-ac-open-dialog="sheet-enroll"]');
+      if (trig && trig.dataset.acGoal) {
+        var acts = scrim.querySelectorAll(".ac-sheet__actions .ac-btn");
+        acts.forEach(function (b) { if (!b.hasAttribute("data-ac-goal")) b.setAttribute("data-ac-goal", trig.dataset.acGoal); });
+      }
+    }
+  }
+
+  function closeOverlays() {
+    device.querySelectorAll(".ac-dialog-scrim.is-open,.ac-sheet-scrim.is-open").forEach(function (s) {
+      s.classList.remove("is-open");
+    });
+  }
+
+  /* ---------- тосты ---------- */
+  function toast(title, text, icon) {
+    var old = device.querySelector(".ac-toast");
+    if (old) old.remove();
+    var t = document.createElement("div");
+    t.className = "ac-toast";
+    t.innerHTML = '<span class="ac-icon">' + (icon || "check") + "</span><div><div class=\"ac-toast__title\"></div><div class=\"ac-toast__text\"></div></div>";
+    t.querySelector(".ac-toast__title").textContent = title;
+    t.querySelector(".ac-toast__text").textContent = text || "";
+    device.appendChild(t);
+    /* иконка */
+    var ic = t.querySelector(".ac-icon");
+    if (ic && icon) ic.innerHTML = iconSVG(icon);
+    requestAnimationFrame(function () { t.classList.add("is-show"); });
+    setTimeout(function () {
+      t.classList.remove("is-show");
+      setTimeout(function () { t.remove(); }, 250);
+    }, 3600);
+  }
+
+  /* ---------- анкета ---------- */
+  function selectedIn(group) {
+    if (!group) return 0;
+    return group.querySelectorAll(".ac-option.is-selected,.ac-tile.is-selected").length;
+  }
+
+  function syncQuiz(screen) {
+    if (!screen) return;
+    var q3 = screen.querySelector("[data-q3-input]");
+    screen.querySelectorAll("[data-quiz-next]").forEach(function (btn) {
+      var ok;
+      if (q3) ok = !!q3.value.trim();
+      else {
+        var group = screen.querySelector(".ac-option-group, .ac-tiles");
+        ok = selectedIn(group) > 0;
+      }
+      btn.disabled = !ok;
+    });
+  }
+
+  function syncPsy(screen) {
+    if (!screen) return;
+    var btn = screen.querySelector("[data-psy-next]");
+    if (!btn) return;
+    var id = screen.dataset.acScreen;
+    var ok = true;
+    if (id === "psy-1") {
+      ok = screen.querySelectorAll(".ac-option--multi").length > 0 &&
+        Array.prototype.every.call(screen.querySelectorAll(".ac-option--multi"), function (o) {
+          return o.classList.contains("is-selected");
+        });
+    } else if (id === "psy-3" || id === "psy-4" || id === "psy-6") {
+      var ta = screen.querySelector("textarea");
+      ok = !!ta && !!ta.value.trim();
+    } else if (id === "psy-5") {
+      ok = Array.prototype.every.call(screen.querySelectorAll('[role="radiogroup"]'), function (g) {
+        return !!g.querySelector(".is-selected");
+      });
+    } else if (id === "psy-7") {
+      ok = selectedIn(screen.querySelector(".ac-option-group")) > 0;
+    }
+    btn.disabled = !ok;
+  }
+
+  /* ---------- формы ---------- */
+  function validateForm(form) {
+    if (!form) return true;
+    var ok = true;
+    var firstBad = null;
+    form.querySelectorAll("[data-ac-required]").forEach(function (el) {
+      var box = el.closest(".ac-field__box");
+      var stack = el.closest(".ac-stack") || el.closest(".ac-field");
+      var val = (el.value || "").trim();
+      var bad = !val;
+      if (box) box.classList.toggle("is-invalid", bad);
+      if (stack) {
+        var err = stack.querySelector(".ac-field__error");
+        if (bad) {
+          if (!err) {
+            err = document.createElement("div");
+            err.className = "ac-field__error";
+            stack.appendChild(err);
+          }
+          err.textContent = el.getAttribute("data-ac-required");
+          ok = false;
+          if (!firstBad) firstBad = el;
+        } else if (err) {
+          err.remove();
+        }
+      }
+    });
+    if (firstBad) firstBad.focus({ preventScroll: true });
+    return ok;
+  }
+
+  function finishQuiz() {
+    go("quiz-sending");
+    setTimeout(function () {
+      if (offline) {
+        go("quiz-error");
+      } else {
+        go("member", { replace: true });
+        history = history.filter(function (s) { return s.indexOf("q") !== 0 && s !== "quiz-sending" && s !== "quiz-error"; });
+        track("goal", { goal: "quiz_complete" });
+      }
+    }, 1500);
+  }
+
+  function doSend(btn) {
+    var kind = btn.getAttribute("data-send");
+    if (!kind) return;
+    var target = kind === "crc" ? "crc-sending" : "psy-sending";
+    var loading = btn;
+    go(target);
+    if (loading && loading.classList) loading.classList.add("is-loading");
+    setTimeout(function () {
+      if (offline) {
+        go(kind === "crc" ? "crc-error" : "psy-error");
+      } else if (kind === "crc") {
+        var origin = crcOrigin && byId[crcOrigin] ? crcOrigin : "home";
+        go(origin, { replace: true });
+        toast("Обращение отправлено", "Ваше обращение отправлено в Центр развития карьеры", "check");
+        track("goal", { goal: "crc_request_sent" });
+      } else {
+        go("psy-done", { replace: true });
+        toast("Заявка отправлена", "Специалисты свяжутся с вами по контактам из профиля", "check");
+        track("goal", { goal: "psy_booked" });
+      }
+    }, 1500);
+  }
+
+  /* ---------- календарь ---------- */
+  function initCalendar() {
+    var cal = byId.calendar;
+    if (!cal) return;
+    var days = Array.prototype.slice.call(cal.querySelectorAll(".ac-cal__day"));
+    var title = cal.querySelector(".ac-cal__month");
+    var card = null;
+    cal.querySelectorAll(".ac-card").forEach(function (c) {
+      if (c.querySelector(".ac-cal")) return;
+      if (!card && c.querySelector(".ac-card__heading")) card = c;
+    });
+    if (!card || !title) return;
+    var backup = card.innerHTML;
+
+    function select(day) {
+      days.forEach(function (d) { d.classList.remove("is-selected"); });
+      day.classList.add("is-selected");
+      var num = day.querySelector(".ac-cal__num");
+      if (!num) return;
+      var n = parseInt(num.textContent, 10);
+      if (!n) return;
+      title.textContent = n + " ноября 2026";
+      if (day.classList.contains("is-visited")) {
+        card.innerHTML = backup;
+      } else {
+        card.innerHTML = '<div class="ac-state" style="padding:10px 0 6px"><span class="ac-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="16" rx="2.5"/><path d="M3.5 10.5h17M8 3.5v4M16 3.5v4"/></svg></span><div class="ac-state__title">В этот день вебинаров нет</div><div class="ac-state__text">Выберите другой день в календаре</div></div>';
+      }
+    }
+
+    days.forEach(function (d) {
+      if (d.classList.contains("is-other")) return;
+      d.style.cursor = "pointer";
+      d.setAttribute("role", "button");
+      d.setAttribute("tabindex", "0");
+      d.addEventListener("click", function () { select(d); });
+      d.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(d); }
+      });
+    });
+  }
+
+  /* ---------- поиск записей ---------- */
+  function initRecords() {
+    var screen = byId.records;
+    if (!screen) return;
+    var input = screen.querySelector("[data-records-search]");
+    var count = screen.querySelector("[data-records-count]");
+    var empty = screen.querySelector("[data-records-empty]");
+    if (!input) return;
+    function run() {
+      var q = input.value.trim().toLowerCase();
+      var cards = Array.prototype.slice.call(screen.querySelectorAll(".ac-course-card"));
+      var n = 0;
+      cards.forEach(function (c) {
+        var hit = !q || c.textContent.toLowerCase().indexOf(q) !== -1;
+        c.hidden = !hit;
+        if (hit) n++;
+      });
+      if (count) {
+        count.textContent = n + (n === 1 ? " запись" : (n >= 2 && n <= 4 ? " записи" : " записей"));
+      }
+      if (empty) empty.hidden = n > 0;
+    }
+    input.addEventListener("input", run);
+    input.addEventListener("change", function () { track("records_search", { q: input.value }); });
+    run();
+  }
+
+  /* ---------- события клика ---------- */
+  device.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!(t instanceof Element)) return;
+
+    /* 1. открытие диалога/шторки */
+    var open = t.closest("[data-ac-open-dialog]");
+    if (open) {
+      e.preventDefault();
+      openOverlay(open.getAttribute("data-ac-open-dialog"));
+      return;
+    }
+
+    /* 1b. завершение анкеты */
+    var finish = t.closest("[data-quiz-finish]");
+    if (finish) {
+      e.preventDefault();
+      finishQuiz();
+      return;
+    }
+
+    /* 2. навигация */
+    var goto = t.closest("[data-ac-goto]");
+    if (goto) {
+      e.preventDefault();
+      closeOverlays();
+      var id = goto.getAttribute("data-ac-goto");
+      if (id === "crc-request") crcOrigin = current;
+      if (/^q3$/.test(current)) {
+        var inp = device.querySelector("[data-q3-input]");
+        if (inp) track("quiz_q3_custom", { value: inp.value.trim() });
+      }
+      var goal = goto.getAttribute("data-ac-goal");
+      go(id, { goal: goal });
+      var snack = goto.getAttribute("data-snack");
+      if (snack) {
+        setTimeout(function () {
+          if (snack === "webinar") toast("Вы записаны на вебинар", "Напомним за час до начала", "check");
+          else toast("Вы записаны на консультацию", "20 ноября, 15:00 · ссылка придёт на почту", "check");
+        }, 300);
+      }
+      return;
+    }
+
+    /* 3. назад */
+    if (t.closest("[data-ac-back]")) {
+      e.preventDefault();
+      back();
+      return;
+    }
+
+    /* 4. закрытие диалога */
+    if (t.closest("[data-ac-close]")) {
+      e.preventDefault();
+      closeOverlays();
+      return;
+    }
+
+    /* 5. подписка на «скоро» */
+    var sub = t.closest("[data-subscribe]");
+    if (sub) {
+      e.preventDefault();
+      var label = sub.getAttribute("data-ac-track") || "section";
+      track("fake_door_subscribe:" + label.replace("fake_door_subscribe", "").toLowerCase());
+      sub.disabled = true;
+      sub.innerHTML = '<span class="ac-icon"></span>Подписаны';
+      var ic = sub.querySelector(".ac-icon");
+      if (ic) ic.innerHTML = iconSVG("check");
+      toast("Подписка включена", "Сообщим, когда раздел заработает", "check");
+      return;
+    }
+
+    /* 6. отправка форм */
+    var submit = t.closest("[data-ac-submit]");
+    if (submit) {
+      e.preventDefault();
+      var form = submit.closest("[data-ac-form]");
+      if (!validateForm(form)) { track("form_error", { screen: current }); return; }
+      doSend(submit);
+      return;
+    }
+    if (t.closest("[data-send]")) {
+      e.preventDefault();
+      doSend(t.closest("[data-send]"));
+      return;
+    }
+
+    /* 7. выбор варианта */
+    var opt = t.closest(".ac-option, .ac-tile");
+    if (opt) {
+      var group = opt.closest("[data-ac-option-group]");
+      if (group) {
+        var multi = group.getAttribute("data-ac-option-group") === "multi" || group.getAttribute("role") === "group" || !!group.querySelector('[role="checkbox"]');
+        if (multi) {
+          opt.classList.toggle("is-selected");
+          opt.setAttribute("aria-checked", opt.classList.contains("is-selected") ? "true" : "false");
+        } else {
+          group.querySelectorAll(".ac-option,.ac-tile").forEach(function (o) {
+            o.classList.remove("is-selected");
+            o.setAttribute("aria-checked", "false");
+          });
+          opt.classList.add("is-selected");
+          opt.setAttribute("aria-checked", "true");
+        }
+        var scr = opt.closest("[data-ac-screen]");
+        syncQuiz(scr);
+        syncPsy(scr);
+        if (scr && scr.dataset.acScreen === "psy-5") {
+          var more = scr.querySelector("[data-psy-more]");
+          var first = scr.querySelector('[role="radiogroup"] .is-selected');
+          if (more) more.hidden = !(first && first.textContent.trim().indexOf("Да") === 0);
+        }
+        track("quiz_answer", { screen: current, value: opt.textContent.replace(/\s+/g, " ").trim().slice(0, 80) });
+      }
+      return;
+    }
+
+    /* 8. чипсы-фильтры */
+    var chip = t.closest(".ac-chip");
+    if (chip) {
+      e.preventDefault();
+      var wrap = chip.closest(".ac-chips");
+      if (wrap) wrap.querySelectorAll(".ac-chip").forEach(function (c) { c.classList.remove("is-selected"); c.removeAttribute("aria-pressed"); });
+      chip.classList.add("is-selected");
+      chip.setAttribute("aria-pressed", "true");
+      track("consult_filter", { value: chip.textContent.trim() });
+      return;
+    }
+
+    /* 9. чипсы/кнопка «Записаться» в календаре */
+    var calDay = t.closest(".ac-cal__day");
+    if (calDay && calDay.closest("#calendar")) {
+      e.preventDefault();
+      Array.prototype.forEach.call(device.querySelectorAll(".ac-cal__day"), function (d) { d.classList.remove("is-selected"); });
+      calDay.classList.add("is-selected");
+      return;
+    }
+
+    /* 10. поиск */
+    var search = t.closest("[data-records-search]");
+    if (search) { /* обрабатывается на input */ }
+
+    /* 11. кнопки «Записаться» на сервисе консультаций без перехода */
+    var book = t.closest('button[data-ac-track="consult_book"]');
+    if (book && !book.hasAttribute("data-ac-goto")) {
+      e.preventDefault();
+      go("consult-booked");
+      setTimeout(function () { toast("Вы записаны на консультацию", "20 ноября, 15:00 · ссылка придёт на почту", "check"); }, 250);
+      return;
+    }
+
+    /* 12. панель навигации приложения */
+    var nav = t.closest(".ac-navbar__item");
+    if (nav && !nav.hasAttribute("data-ac-goto")) {
+      e.preventDefault();
+      var label = (nav.textContent || "").trim();
+      if (label === "Главная") go("home");
+      else if (label === "Обучение") go("learning");
+      else if (label === "Вебинары") go("calendar");
+      else if (label === "Меню") go("menu");
+      else toast("Этот раздел в демо не открыт", "Доступен только Центр развития карьеры", "info");
+      return;
+    }
+
+    /* 13. пункты бокового меню */
+    var item = t.closest(".ac-drawer__item");
+    if (item) {
+      var hasGoto = item.hasAttribute("data-ac-goto");
+      var txt = item.textContent || "";
+      if (!hasGoto) {
+        e.preventDefault();
+        if (txt.indexOf("Сервис консультаций") !== -1) go("consult");
+        else if (txt.indexOf("Календарь вебинаров") !== -1) go("calendar");
+        else if (txt.indexOf("Учебный план") !== -1) go("learning");
+        else toast("Этот экран в демо не открыт", "Доступен только Центр развития карьеры", "info");
+      }
+    }
+  });
+
+  /* ввод в поле 3 и психологический шаг */
+  device.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.matches("[data-q3-input]")) {
+      var scr = t.closest("[data-ac-screen]");
+      syncQuiz(scr);
+    }
+    if (t.matches("textarea") || t.matches("select") || t.matches('input[type="text"]')) {
+      var scr2 = t.closest("[data-ac-screen]");
+      if (scr2 && (scr2.dataset.acScreen === "psy-3" || scr2.dataset.acScreen === "psy-4" || scr2.dataset.acScreen === "psy-6" || scr2.dataset.acScreen === "psy-5")) {
+        syncPsy(scr2);
+      }
+    }
+  });
+
+  /* клавиша Escape закрывает оверлеи */
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeOverlays();
+  });
+
+  /* ---------- кнопки панели ---------- */
+  var resetBtn = document.getElementById("proto-reset");
+  var exportBtn = document.getElementById("proto-export");
+  if (resetBtn) resetBtn.addEventListener("click", function () { location.reload(); });
+  if (exportBtn) exportBtn.addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(events, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "crc-events.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  if (netBtn) {
+    netBtn.addEventListener("click", function () {
+      offline = !offline;
+      netBtn.textContent = offline ? "Сеть: нет" : "Сеть: есть";
+      netBtn.classList.toggle("is-off", offline);
+      track(offline ? "sim_offline" : "sim_online");
+    });
+  }
+
+  /* ---------- старт ---------- */
+  renderList();
+  initCalendar();
+  initRecords();
+
+  /* вопрос 3: «Далее» включается только после ввода */
+  var q3next = byId.q3 && byId.q3.querySelector('[data-ac-goto="q4"]');
+  if (q3next) {
+    q3next.setAttribute("data-quiz-next", "");
+    q3next.disabled = true;
+  }
+  ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11"].forEach(function (id) {
+    syncQuiz(byId[id]);
+  });
+  ["psy-1", "psy-2", "psy-3", "psy-4", "psy-5", "psy-6", "psy-7"].forEach(function (id) {
+    syncPsy(byId[id]);
+  });
+
+  screens.forEach(function (s) { s.hidden = s.dataset.acScreen !== "menu"; });
+  current = "menu";
+  if (listEl) {
+    Array.prototype.forEach.call(listEl.children, function (b) {
+      b.classList.toggle("is-current", b.dataset.target === "menu");
+    });
+  }
+  track("screen_view", { screen: "menu" });
+  track("app_start");
+})();
+
+</script>
+</body>
+</html>
